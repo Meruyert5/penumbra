@@ -11607,7 +11607,7 @@ body::after { display: none; }
             "<span>" + esc(scale.ingest_seconds || "74.9") + "s ingest</span>" +
             "<span>" + esc(scale.detection_seconds || "17") + "s detect</span>" +
             "<span>" + esc(number(scale.rule_matches || 1)) + " low-severity match</span>" +
-            "<span>" + esc(number(scale.correlation_alerts || 3)) + " scale-noise correlations</span>" +
+            "<span>" + esc(number(scale.correlation_alerts || 3)) + " baseline correlations</span>" +
           "</div>" +
           '<div class="scale-bar" aria-hidden="true"><i style="width:' + curatedShare + '%"></i><i></i></div>' +
           '<p class="scale-note">The curated fixture and scale baseline overlap; 494,254 is the combined run, not a sum of both.</p>' +
