@@ -19,9 +19,9 @@ account.
 | Public surface | `index.html`, `assets/`, `cases/`, `.nojekyll`; optionally `CNAME` |
 | Public host | <https://meruyert5.github.io/penumbra/> |
 | Permanent target | `https://penumbra.is-a.dev` (domain still available; registration pending) |
-| Tests | 79 passing |
+| Tests | 80 passing |
 | Apsis | Complete |
-| Real validation | 1,381 events across five indices and 16 labelled windows; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline |
+| Real validation | 1,381 events across five indices and 16 labelled windows; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline; 494,004-event scale baseline |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 
 The local server can serve `site/` for review. GitHub Pages is the only public
@@ -31,8 +31,8 @@ but are not part of the published site.
 ## Cross-project handoff
 
 Penumbra accepts incoming evidence from both other projects through one
-contract. The dashboard's After chapter has a source selector, a route or signal
-figure, and a detail pane that shows the event behind each step.
+contract. The dashboard's After chapter has a source selector, a shared two-lane
+convergence figure, and a detail pane that shows the event behind each step.
 
 **Apsis (delivered).** Apsis delivered the observed-path case as data in
 [`integrations/apsis/`](../integrations/apsis/): a `penumbra.alert/v1` alert, its

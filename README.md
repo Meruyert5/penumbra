@@ -5,7 +5,7 @@
 [![Python 3.11](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Elasticsearch 8.15](https://img.shields.io/badge/Elasticsearch-8.15-005571?logo=elasticsearch&logoColor=white)](docker-compose.yml)
 [![Sigma](https://img.shields.io/badge/rules-50%20Sigma-1f6feb)](rules/sigma)
-[![Tests](https://img.shields.io/badge/tests-79%20passing-2ea043)](tests)
+[![Tests](https://img.shields.io/badge/tests-80%20passing-2ea043)](tests)
 [![ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-48%20techniques-ff5d5d)](docs/attck-coverage.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2ea043)](.github/workflows/ci.yml)
@@ -84,8 +84,8 @@ Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, 
 | **Response** | 27 dry-run incidents, 6 playbooks, 78 recommended actions, 85% containment coverage |
 | **Correlation** | Sliding windows with optional distinct-value thresholds, for example 10 attempts across 8 accounts |
 | **Backend** | Elasticsearch 8.15.3 and Kibana 8.15.3, single node, security disabled for lab use |
-| **Tests** | 79 passing: lint, compilation, correlation, lab generation, coverage, publishing, replay mapping, benchmark metrics, hunts, validation table, secret scan, dashboard assembly |
-| **Validation** | 1,381 real events across five indices and 16 labelled windows; 5 rules matched; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline |
+| **Tests** | 80 passing: lint, compilation, correlation, lab generation, coverage, publishing, replay mapping, benchmark metrics, hunts, validation table, secret scan, ingest batching, dashboard assembly |
+| **Validation** | 1,381 real events across five indices and 16 labelled windows; 5 rules matched; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline; 494,004-event scale baseline |
 | **Frontend** | One self-contained HTML file with no build step, CDN, or network request |
 
 ---
@@ -323,7 +323,7 @@ Representative coverage:
 * EQL and KQL panels with syntax highlighting and one-click copy
 * Case cards with a detection chain that opens a case-file summary and links to the published investigation reports
 * A case-chain player that steps through each investigation's detections in order, with the rule, time, host, and EQL for every step
-* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, incoming Apsis route and Limen signal constellation, and project vinyl record, each with a selector and one detail pane
+* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, shared Apsis/Limen handoff convergence, and flat portfolio dial, each with a selector and one detail pane
 * Recorded players for the five-stage pipeline, the seven-command build, and the 50-rule validation sweep, each with a step control
 * A validation matrix with focusable rule tiles and a live status readout, plus a per-rule benchmark table
 * A host-lane hour axis and a severity-mix bar in the watch floor status band
@@ -367,7 +367,7 @@ The `.caseless` fields come from the Winlogbeat processors. Without them, rules 
 python -m pytest -q
 ```
 
-The 79 tests cover rule metadata, Sigma compilation, correlation windows and distinct counts, telemetry generation, coverage accounting, public-site publishing, OTRF/Mordor, auditd, auth, nginx, Zeek, and Windows XML replay mapping, the synthetic per-rule table, benchmark metrics, hypothesis-driven hunts, cloud detections, triage, the IR casebook, a high-confidence secret-pattern scan, and dashboard assembly.
+The 80 tests cover rule metadata, Sigma compilation, correlation windows and distinct counts, telemetry generation, coverage accounting, public-site publishing, OTRF/Mordor, auditd, auth, nginx, Zeek, and Windows XML replay mapping, the synthetic per-rule table, benchmark metrics, hypothesis-driven hunts, cloud detections, triage, the IR casebook, a high-confidence secret-pattern scan, bulk ingest batching for large corpora, and dashboard assembly.
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 
@@ -397,7 +397,7 @@ Generated artifacts are committed so reviewers can read them without running any
 
 ## Evaluation and validation
 
-The current evidence is structural and behavioural, not statistical. CI proves that every rule has metadata and ATT&CK tags, compiles to EQL/KQL, stays in sync with generated artifacts, and fires on the matching lab scenario. The benign baseline proves that a small set of ordinary activity does not trip the correlation thresholds. None of that is a precision or recall measurement.
+The current evidence is structural and behavioural, not statistical. CI proves that every rule has metadata and ATT&CK tags, compiles to EQL/KQL, stays in sync with generated artifacts, and fires on the matching lab scenario. The 9,224-event baseline keeps the correlations quiet; the 494,004-event scale baseline indexes and queries in seconds and exposes three volume correlations, which is a tuning signal rather than an incident finding. None of that is a precision or recall measurement.
 
 | Evidence | Status |
 |---|---|
@@ -405,7 +405,7 @@ The current evidence is structural and behavioural, not statistical. CI proves t
 | Rule metadata and ATT&CK tags enforced | Done: `pipeline.lint` |
 | Compilation and artifact drift | Done: `pipeline.compile --check`, `pipeline.coverage --check` |
 | Scenario-to-detection tests | Done for the committed scenarios |
-| Benign baseline | Small, not a production noise model |
+| Benign baseline | 9,224-event run stays quiet; 494,004-event scale run exposes 3 volume correlations |
 | Real multi-source replay | Done: 1,381 events, five indices, 16 labelled windows |
 | Per-rule benchmark | Done: 6 TP, 0 FP, 1 FN; precision 1.000, recall 0.857 |
 | Production precision / recall | Not claimed |
@@ -418,10 +418,13 @@ rule queries Security 5140, while the capture logged ADMIN$ access as 5145.
 Five rules had precision and recall of 1.000; the SMB rule had recall 0.000.
 That is a real small-sample benchmark, not an enterprise precision or recall
 measurement. A separate 89,704-event synthetic benign baseline produced one
-low-severity SSH match. See
+low-severity SSH match. The scale tier indexes and queries **494,004 events** in
+52 seconds / 3.7 seconds; it produces the same single low-severity match and
+three volume correlations that expose scale noise. See
 [Real-telemetry replay results](docs/validation/real-telemetry-results.md),
-[Benchmark metrics](docs/validation/benchmark.md), and
-[Large benign baseline](docs/validation/large-benign-results.md).
+[Benchmark metrics](docs/validation/benchmark.md),
+[Large benign baseline](docs/validation/large-benign-results.md), and
+[Scale baseline](docs/validation/scale-results.md).
 
 ## Threat hunting
 
@@ -537,9 +540,10 @@ Other backlog items:
 
 The three projects are not ranked by raw event count. Limen's 493,620 events
 come from high-volume packet captures; Penumbra's 9,224 events are curated to
-exercise 50 rules and three cases; Apsis's 194 identities produce 144 routes.
-The scale table in [docs/roadmap.md](docs/roadmap.md#scale-is-not-one-number)
-compares the units each project actually proves.
+exercise 50 rules and three cases, with a 494,004-event scale baseline; Apsis's
+194 identities produce 144 routes. The scale table in
+[docs/roadmap.md](docs/roadmap.md#scale-is-not-one-number) compares the units
+each project actually proves.
 
 ---
 

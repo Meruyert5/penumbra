@@ -112,6 +112,9 @@ def test_payload_has_every_dashboard_field(tmp_path):
     assert payload["validation"]["totals"]["not_evaluable"] == 0
     assert payload["validation"]["benchmark"]["summary"]["fn"] == 1
     assert len(payload["validation"]["rules"]) == 50
+    scale = next(sample for sample in payload["validation"]["samples"] if sample["id"] == "scale")
+    assert scale["events"] == 494004
+    assert scale["correlations"] == 3
     assert payload["hunts"]["summary"]["hunts"] == 4
     assert payload["roadmap"]["projects"][0]["name"] == "Penumbra"
     assert payload["response"]["summary"]["incidents"] >= 1

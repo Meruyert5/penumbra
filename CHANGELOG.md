@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Rebuilt the After chapter as a shared two-lane convergence figure: Apsis's
+  identity route and Limen's network signal feed one Penumbra intake, with the
+  gate, nodes, cut marker, and trace control in one compact instrument.
+- Flattened the portfolio roadmap from the 3D vinyl into a 2D dial that matches
+  the coverage and periodicity instruments.
+- Added a 494,004-event scale baseline with batched ingest, and documented the
+  one low-severity match and three volume correlations it exposes.
 - Made the After chapter an interactive incoming-evidence figure: source tabs for
   Apsis and Limen, a clickable CloudTrail route, and a Limen signal constellation
   with an animated flow edge, DNS heartbeat, capture node, cited events, and a

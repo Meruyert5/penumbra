@@ -1,0 +1,58 @@
+{
+  "generated": "2026-11-30T12:27:49+00:00",
+  "base_time": "2026-11-11T12:30:00Z",
+  "window_hours": 24,
+  "events_indexed": 494004,
+  "indices": {
+    "windows": 114001,
+    "linux": 114003,
+    "web": 114000,
+    "cloud": 76000,
+    "network": 76000
+  },
+  "rules_evaluated": 50,
+  "correlations_evaluated": 8,
+  "rule_matches": 1,
+  "correlation_alerts": 3,
+  "not_evaluable": 7,
+  "generation_seconds": 20.3,
+  "ingest_seconds": 52.0,
+  "detection_seconds": 3.7,
+  "rule_findings": [
+    {
+      "rule": "SSH Failed Password Authentication",
+      "level": "low",
+      "technique": "T1110.001",
+      "matches": 3,
+      "host": "linux01",
+      "verdict": "benign"
+    }
+  ],
+  "correlation_findings": [
+    {
+      "rule": "High-Volume File Writes Consistent with Encryption",
+      "level": "critical",
+      "group": "host.name=WIN10-LAB",
+      "threshold": "15/15",
+      "window_seconds": 120,
+      "verdict": "scale_noise"
+    },
+    {
+      "rule": "Horizontal Port Scan from One Source",
+      "level": "medium",
+      "group": "source.ip=198.51.100.9",
+      "threshold": "20/20",
+      "window_seconds": 60,
+      "verdict": "scale_noise"
+    },
+    {
+      "rule": "Web Enumeration from One Source",
+      "level": "low",
+      "group": "source.ip=198.51.100.9",
+      "threshold": "20/20",
+      "window_seconds": 60,
+      "verdict": "scale_noise"
+    }
+  ],
+  "limits": "Synthetic benign scale test. Not a production precision or recall measurement."
+}

@@ -203,17 +203,17 @@ switch is instant, the chain does not autoplay, and the scope draws once.
 - **Run ticket.** The live numbers (events, rules, correlations, errors) sit on a
   paper receipt with a barcode and a verified stamp.
 - **New figures.** Response flow, hunting radar, validation matrix and benchmark,
-  IR timeline, cloud hand-off, incoming handoff selector (Apsis route and Limen
-  signal constellation), and the vinyl roadmap use
+  IR timeline, cloud hand-off, incoming handoff convergence (Apsis route and
+  Limen signal), and the flat portfolio dial use
   dark instrument plates with light detail panes, keyboard selectors, and
   reduced-motion fallbacks. The watch floor adds filtered CSV export and a native
   focus/fullscreen mode.
-- **Incoming handoff.** A source selector, a clickable route, and a detail pane.
-  Apsis resolves each hop to its CloudTrail event. Limen resolves a signal
-  constellation: source host, C2 destination, DNS heartbeat, and capture, with
-  animated flow edges and a detail pane that cites the 26 events behind the
-  beacon. **Trace the beacon** walks the nodes; reduced motion jumps to the final
-  state. The network figure shows delivered evidence, not a planned capture.
+- **Incoming handoff.** One compact two-lane figure. Apsis contributes a
+  seven-edge identity trace with a cut marker; Limen contributes a network signal
+  with a DNS heartbeat and capture. Both converge on a shared intake gate with
+  the alert, evidence, capture, case, and response chips. Selecting a lane or
+  node resolves the detail pane; **Trace the handoff** walks the active lane;
+  reduced motion jumps to the final state. The gate opens the shared contract.
 - **Recorded players.** The pipeline strip runs its five stages with a progress
   line and stage detail. The build terminal replays the seven commands with the
   recorded outputs. The validation matrix replays its 50-rule scan. Each player

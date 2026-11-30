@@ -62,6 +62,15 @@ SAMPLE_ROWS = [
         "note": "10x baseline; one low-severity SSH match",
     },
     {
+        "id": "scale",
+        "name": "Scale benign baseline",
+        "events": 494004,
+        "matches": 1,
+        "correlations": 3,
+        "kind": "synthetic",
+        "note": "55x baseline; one low-severity SSH match and three correlation findings expose scale noise",
+    },
+    {
         "id": "windows",
         "name": "Windows Security, Sysmon, service, Kerberos, SMB",
         "events": 234,

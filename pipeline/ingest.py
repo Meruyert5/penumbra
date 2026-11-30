@@ -59,28 +59,33 @@ def reset_indices(url: str) -> None:
         _raise_with_body(response, "Resetting lab indices")
 
 
-def bulk_index(url: str, index: str, events: list[dict[str, Any]]) -> int:
+def bulk_index(url: str, index: str, events: list[dict[str, Any]], batch_size: int = 5000) -> int:
     if not events:
         return 0
-    lines: list[str] = []
-    for event in events:
-        lines.append(json.dumps({"index": {"_index": index}}))
-        lines.append(json.dumps(event, sort_keys=False))
-    body = "\n".join(lines) + "\n"
+    total = 0
+    for start in range(0, len(events), batch_size):
+        batch = events[start : start + batch_size]
+        lines: list[str] = []
+        for event in batch:
+            lines.append(json.dumps({"index": {"_index": index}}))
+            lines.append(json.dumps(event, sort_keys=False))
+        body = "\n".join(lines) + "\n"
 
-    response = requests.post(
-        f"{url}/_bulk",
-        data=body.encode("utf-8"),
-        headers={"Content-Type": "application/x-ndjson"},
-        params={"refresh": "true"},
-        timeout=120,
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if payload.get("errors"):
-        first_error = next((item["index"]["error"] for item in payload["items"] if item["index"].get("error")), None)
-        raise SystemExit(f"Bulk indexing failed: {first_error}")
-    return len(events)
+        response = requests.post(
+            f"{url}/_bulk",
+            data=body.encode("utf-8"),
+            headers={"Content-Type": "application/x-ndjson"},
+            params={"refresh": "false"},
+            timeout=120,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("errors"):
+            first_error = next((item["index"]["error"] for item in payload["items"] if item["index"].get("error")), None)
+            raise SystemExit(f"Bulk indexing failed: {first_error}")
+        total += len(batch)
+    requests.post(f"{url}/{index}/_refresh", timeout=120).raise_for_status()
+    return total
 
 
 def main() -> int:
@@ -88,6 +93,7 @@ def main() -> int:
     parser.add_argument("--logs", default=str(LAB_LOGS_DIR))
     parser.add_argument("--url", default=es_url())
     parser.add_argument("--reset", action="store_true", help="delete lab-* indices first")
+    parser.add_argument("--batch-size", type=int, default=5000, help="events per bulk request")
     args = parser.parse_args()
 
     require_elasticsearch(args.url)
@@ -102,7 +108,7 @@ def main() -> int:
             print(f"skip {path.name}: not found (run python -m pipeline.labgen)")
             continue
         events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        count = bulk_index(args.url, index, events)
+        count = bulk_index(args.url, index, events, batch_size=max(1, args.batch_size))
         total += count
         print(f"{index}: {count} events")
 

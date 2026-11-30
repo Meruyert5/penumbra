@@ -24,12 +24,13 @@ labels, source diversity, and real noise are.
 |---|---|---|
 | 9,224-event scenario run | Main dashboard and case corpus | Deterministic, fast, contains 34 labelled attack scenarios plus baseline |
 | 89,704-event benign baseline | False-positive and scale test | 10× baseline; no attack scenarios; cannot replace the case corpus |
+| 494,004-event scale baseline | Ingestion and query scale test | 55x baseline; no attacks; three volume correlations expose scale noise |
 | 1,381 real multi-source events | Field-behaviour and small-sample benchmark | Windows, Linux, web, cloud, and network telemetry across 16 labelled windows |
 
 The 9,224 run is not pointless. It is the only corpus with attack scenarios,
-case narratives, and a deterministic dashboard. The 89,704 run is better for
-volume and benign-noise comparison, but it has no attacks and cannot drive the
-investigations. The dashboard now shows both separately.
+case narratives, and a deterministic dashboard. The 89,704 and 494,004 runs are
+better for volume and benign-noise comparison, but they have no attacks and
+cannot drive the investigations. The dashboard now shows all three separately.
 
 ## What the current evidence proves
 
@@ -52,6 +53,7 @@ investigations. The dashboard now shows both separately.
 | Cloud detection pack | [cloud/README.md](../cloud/README.md) | 3 CloudTrail detections; all 3 fired |
 | IR casebook | [cases/IR.md](../cases/IR.md) | 3 close-outs with metrics, containment, recovery, and lessons |
 | Large benign baseline | [docs/validation/large-benign-results.md](validation/large-benign-results.md) | 89,704 synthetic benign events, 1 low-severity match, 0 correlations |
+| Scale baseline | [docs/validation/scale-results.md](validation/scale-results.md) | 494,004 synthetic benign events, 1 low-severity match, 3 volume correlations |
 
 ## What the current evidence does not prove
 
@@ -59,9 +61,9 @@ investigations. The dashboard now shows both separately.
   positives, 0 false positives, and 1 false negative across 16 labelled windows.
   But 44 rules had no signal, one false negative is too few for a stable recall
   estimate, and the samples were selected opportunistically rather than randomly.
-* **Production noise tolerance.** The benign baseline is intentionally small. It
-  does not model shift changes, software deployment, administrative scripts,
-  scanners, backup jobs, or the long tail of enterprise activity.
+* **Production noise tolerance.** The 494,004-event scale baseline is still
+  synthetic. It does not model shift changes, software deployment, administrative
+  scripts, scanners, backup jobs, or the long tail of enterprise activity.
 * **Breadth of telemetry.** There is no EDR memory/API telemetry, no macOS, no
   Kubernetes audit log, no identity-provider log, no proxy/TLS metadata, and no
   email gateway data. Windows, Linux, web, AWS CloudTrail, and flow are the only
@@ -112,7 +114,9 @@ rules scored precision 1.000 and recall 1.000; the SMB rule scored recall 0.000.
 See [Real-telemetry replay results](validation/real-telemetry-results.md) and the
 [Benchmark metrics](validation/benchmark.md). A separate 89,704-event synthetic
 benign baseline produced one low-severity SSH match; see
-[Large benign baseline](validation/large-benign-results.md).
+[Large benign baseline](validation/large-benign-results.md). The 494,004-event
+scale baseline adds 55x volume, the same SSH match, and three volume
+correlations; see [Scale baseline](validation/scale-results.md).
 
 ### Metrics to record
 
@@ -165,6 +169,7 @@ python -m pipeline.heatmap
 | Per-rule false-positive suite | Partial |
 | External real-telemetry replay | Done: 1,381 events across five indices, 16 labelled windows |
 | Larger benign baseline | Done: 89,704 synthetic events, 1 low-severity match |
+| Scale benign baseline | Done: 494,004 synthetic events, 1 low-severity match, 3 volume correlations |
 | Precision / recall table | Done: 6 TP, 0 FP, 1 FN; precision 1.000, recall 0.857 |
 | Field-mapping gap review | Done: 0 not evaluable, 0 missing-index, 0 missing-field errors |
 | Atomic Red Team Sysmon capture | Not started; needs an isolated Windows VM |

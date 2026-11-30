@@ -781,7 +781,7 @@
         traceTimer = null;
       }
       if (traceBtn) {
-        traceBtn.textContent = isLimen(sources[activeSource]) ? "Trace the beacon" : "Trace the route";
+        traceBtn.textContent = "Trace the handoff";
         traceBtn.setAttribute("aria-pressed", "false");
       }
     };
@@ -824,110 +824,178 @@
       "</button>"
     );
 
-    function signalFigure(source) {
-      const metrics = source.metrics || {};
-      const nodes = [
-        { id: "host", x: 178, y: 190, r: 30, label: "192.168.1.115", sub: "source host", cls: "host", labelY: 238, subY: 250, aria: "Source host 192.168.1.115" },
-        { id: "dns", x: 718, y: 286, r: 25, label: "ddns.net", sub: "53 / DNS heartbeat", cls: "dns", labelY: 332, subY: 344, aria: "DNS heartbeat ddns.net port 53" },
-        { id: "c2", x: 718, y: 108, r: 27, label: "41.108.179.197", sub: "1177 / TCP", cls: "c2", labelY: 156, subY: 168, aria: "C2 destination 41.108.179.197 port 1177" },
-        { id: "capture", x: 176, y: 326, r: 22, label: "ctu6-malware-1", sub: "capture", cls: "capture", labelY: 366, subY: 378, aria: "Capture ctu6-malware-1" }
+    function convergenceFigure(activeSource) {
+      const apsis = sources.find((source) => source.id === "apsis");
+      const limen = sources.find((source) => source.id === "limen");
+      const activeId = activeSource ? activeSource.id : "";
+      const route = (apsis && apsis.alert ? apsis.alert.route : []) || [];
+      const apNodes = route.map((name, index) => ({
+        x: 120 + index * 78,
+        y: index % 2 ? 78 : 96,
+        name: name,
+        index: index
+      }));
+      const apPath = apNodes.map((node, index) => (index ? "L" : "M") + node.x + " " + node.y).join(" ");
+      const limenNodes = [
+        { id: "host", x: 120, label: "HOST", name: "192.168.1.115" },
+        { id: "dns", x: 300, label: "DNS", name: "ddns.net:53" },
+        { id: "c2", x: 480, label: "C2", name: "41.108.179.197:1177" },
+        { id: "capture", x: 660, label: "CAP", name: "ctu6-malware-1" }
       ];
+      let pulse = "M120 204";
+      for (let x = 132; x <= 648; x += 32) {
+        pulse += " L" + (x + 8) + " 186 L" + (x + 16) + " 204";
+      }
+      const gateChips = ["alert", "evidence", "capture", "case", "response"];
+      const apEdges = apsis ? ((apsis.alert || {}).edges || []).length : 0;
+      const apCut = apsis ? ((apsis.alert || {}).cut || []).length : 0;
+      const limEdges = limen ? ((limen.metrics || {}).observed_edges || 0) : 0;
+      const limEvents = limen ? ((limen.metrics || {}).cited_events || 0) : 0;
       return (
-        '<figure class="signal-figure">' +
-        '<svg viewBox="0 0 900 380" role="img" aria-labelledby="limen-signal-title limen-signal-desc">' +
-          '<title id="limen-signal-title">Limen signal constellation</title>' +
-          '<desc id="limen-signal-desc">Source host 192.168.1.115 connects to a C2 destination and a DNS heartbeat; the capture node anchors the evidence.</desc>' +
-          '<path class="signal-edge is-flow" d="M206 178 C 380 82, 566 76, 690 104" />' +
-          '<path class="signal-edge is-dns" d="M208 202 C 400 288, 566 300, 692 286" />' +
-          '<path class="signal-edge is-capture" d="M178 304 C 178 274, 178 242, 178 220" />' +
-          '<text class="signal-edge-label" x="440" y="72">' + esc(number(metrics.beacon_contacts || 7046)) + " contacts</text>" +
-          '<text class="signal-edge-label is-dns" x="440" y="322">' + esc(number(metrics.dns_queries || 7342)) + " queries</text>" +
-          '<text class="signal-edge-label is-capture" x="292" y="264">26 cited events</text>' +
-          nodes.map((node) => (
-            '<g class="signal-node is-' + node.cls + '" data-node="' + node.id +
-            '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(node.aria) + '">' +
-              '<circle class="signal-halo" cx="' + node.x + '" cy="' + node.y + '" r="' + (node.r + 9) + '" />' +
-              '<circle class="signal-disc" cx="' + node.x + '" cy="' + node.y + '" r="' + node.r + '" />' +
-              '<text class="signal-label" x="' + node.x + '" y="' + node.labelY + '">' + esc(node.label) + '</text>' +
-              '<text class="signal-sub" x="' + node.x + '" y="' + node.subY + '">' + esc(node.sub) + '</text>' +
+        '<figure class="handoff-convergence">' +
+        '<svg viewBox="0 0 960 280" role="img" aria-labelledby="handoff-figure-title handoff-figure-desc">' +
+          '<title id="handoff-figure-title">Two evidence sources converge into the Penumbra intake</title>' +
+          '<desc id="handoff-figure-desc">Apsis contributes a seven-edge identity route with a two-action cut. Limen contributes a network signal with two observed edges and 26 cited events. Both feed the same alert, evidence, capture, case, and response contract.</desc>' +
+          '<text class="handoff-lane-label" x="120" y="46">APSIS / identity route</text>' +
+          '<text class="handoff-lane-metric" x="666" y="46" text-anchor="end">' + esc(apEdges + " edges / " + apCut + " cut") + '</text>' +
+          '<path class="handoff-lane-line is-apsis' + (activeId === "apsis" ? " is-active" : "") + '" d="' + apPath + '" />' +
+          apNodes.map((node) => (
+            '<g class="handoff-node is-apsis" data-lane="apsis" data-step="' + node.index +
+            '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(node.name) + '">' +
+              '<circle cx="' + node.x + '" cy="' + node.y + '" r="9" />' +
+              '<circle class="handoff-hit" cx="' + node.x + '" cy="' + node.y + '" r="17" />' +
+              '<text x="' + node.x + '" y="' + (node.y + 2.5) + '">' + esc(String(node.index + 1)) + '</text>' +
+              '<title>' + esc(node.name) + '</title>' +
             '</g>'
           )).join("") +
-        '</svg>' +
-        '<div class="signal-mobile" role="group" aria-label="Signal nodes">' +
-          nodes.map((node) => (
-            '<button class="signal-mobile-node is-' + node.cls + '" type="button" data-node="' + node.id + '" aria-pressed="false">' +
-              '<b>' + esc(node.label) + '</b><span>' + esc(node.sub) + '</span>' +
-            '</button>'
+          '<path class="handoff-cut" d="M627 62 L627 112" />' +
+          '<text class="handoff-cut-label" x="627" y="56" text-anchor="middle">CUT</text>' +
+          '<text class="handoff-lane-label" x="120" y="160">LIMEN / network signal</text>' +
+          '<text class="handoff-lane-metric" x="666" y="160" text-anchor="end">' + esc(limEdges + " edges / " + limEvents + " events") + '</text>' +
+          '<path class="handoff-pulse" d="' + pulse + '" />' +
+          '<path class="handoff-lane-line is-limen' + (activeId === "limen" ? " is-active" : "") + '" d="M120 204 L660 204" />' +
+          limenNodes.map((node, index) => (
+            '<g class="handoff-node is-limen" data-lane="limen" data-step="' + index + '" data-node="' + node.id +
+            '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(node.name) + '">' +
+              '<circle cx="' + node.x + '" cy="204" r="9" />' +
+              '<circle class="handoff-hit" cx="' + node.x + '" cy="204" r="17" />' +
+              '<text class="handoff-node-label" x="' + node.x + '" y="232" text-anchor="middle">' + esc(node.label) + '</text>' +
+              '<title>' + esc(node.name) + '</title>' +
+            '</g>'
           )).join("") +
+          '<path class="handoff-converge is-apsis" d="M666 78 C710 78, 735 112, 770 132" />' +
+          '<path class="handoff-converge is-limen" d="M660 204 C710 204, 735 176, 770 168" />' +
+          '<g class="handoff-gate" data-lane="intake" role="button" tabindex="0" aria-pressed="false" aria-label="Penumbra shared intake contract">' +
+            '<rect x="770" y="52" width="112" height="196" rx="4" />' +
+            '<rect class="handoff-gate-hit" x="770" y="52" width="112" height="196" rx="4" />' +
+            '<text class="handoff-gate-title" x="826" y="74" text-anchor="middle">PENUMBRA</text>' +
+            '<text class="handoff-gate-sub" x="826" y="86" text-anchor="middle">INTAKE</text>' +
+            gateChips.map((label, index) => (
+              '<rect class="handoff-gate-chip" x="782" y="' + (98 + index * 24) + '" width="88" height="16" rx="2" />' +
+              '<text class="handoff-gate-chip-label" x="826" y="' + (109 + index * 24) + '" text-anchor="middle">' + esc(label) + '</text>'
+            )).join("") +
+          '</g>' +
+          '<path class="handoff-output" d="M882 150 L945 150" />' +
+          '<text class="handoff-output-label" x="910" y="140" text-anchor="middle">casework</text>' +
+        '</svg>' +
+        '<div class="handoff-mobile" role="group" aria-label="Handoff lanes">' +
+          '<button class="handoff-mobile-lane is-apsis" type="button" data-lane="apsis"><b>Apsis</b><span>' + esc(apEdges + " edges / " + apCut + " cut") + '</span></button>' +
+          '<button class="handoff-mobile-lane is-limen" type="button" data-lane="limen"><b>Limen</b><span>' + esc(limEdges + " edges / " + limEvents + " events") + '</span></button>' +
+          '<button class="handoff-mobile-lane is-intake" type="button" data-lane="intake"><b>Penumbra intake</b><span>alert / evidence / capture / case / response</span></button>' +
         '</div>' +
-        '<div class="signal-hud" aria-hidden="true">' +
-          '<span><b>' + esc(String(metrics.median_seconds || "9.02")) + 's</b> median</span>' +
-          '<span><b>' + esc(String(metrics.cv || "0.221")) + '</b> CV</span>' +
-          '<span><b>' + esc(String(metrics.destinations || "3")) + '</b> destinations</span>' +
-        '</div>' +
-        '<figcaption class="signal-legend"><span class="is-flow">flow</span><span class="is-dns">DNS heartbeat</span><span class="is-capture">capture</span></figcaption>' +
+        '<figcaption class="handoff-caption"><span>two lanes</span><span>one contract</span><span>casework</span></figcaption>' +
         '</figure>'
       );
     }
 
     const renderRoute = (source) => {
-      if (isLimen(source)) {
-        routeEl.innerHTML = signalFigure(source);
-        routeEl.classList.remove("is-planned-route");
-        routeEl.classList.add("is-signal-route");
-        $$(".signal-node, .signal-mobile-node", routeEl).forEach((node, index) => {
-          const step = index % 4;
-          node.addEventListener("click", () => {
-            stopTrace();
-            renderStep(step);
-          });
-          node.addEventListener("keydown", (event) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
-            event.preventDefault();
-            stopTrace();
-            renderStep(step);
-          });
-        });
-        return;
-      }
-      routeEl.classList.remove("is-signal-route");
-      if (source.observed) {
-        const route = (source.alert || {}).route || [];
-        routeEl.innerHTML = route.map((name, index) => observedStop(name, index, source))
-          .join('<i class="handoff-arrow" aria-hidden="true">→</i>');
-      } else {
-        const stages = source.stages || [];
-        routeEl.innerHTML = stages.map((stage, index) => plannedStop(stage, index))
-          .join('<i class="handoff-arrow is-planned" aria-hidden="true">→</i>');
-      }
-      routeEl.classList.toggle("is-planned-route", !source.observed);
-      $$(".handoff-stop", routeEl).forEach((stop, index) => {
-        stop.addEventListener("click", () => {
-          stopTrace();
-          renderStep(index);
+      routeEl.innerHTML = convergenceFigure(source);
+      routeEl.classList.remove("is-planned-route", "is-signal-route");
+      routeEl.classList.add("is-convergence-route");
+      const pickNode = (node) => {
+        const lane = node.dataset.lane;
+        const step = Number(node.dataset.step);
+        const index = sources.findIndex((item) => item.id === lane);
+        if (index < 0) return;
+        stopTrace();
+        if (index !== activeSource) renderSource(index);
+        renderStep(step);
+      };
+      $$(".handoff-node", routeEl).forEach((node) => {
+        node.addEventListener("click", () => pickNode(node));
+        node.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          pickNode(node);
         });
       });
+      $$(".handoff-mobile-lane", routeEl).forEach((node) => {
+        node.addEventListener("click", () => {
+          if (node.dataset.lane === "intake") {
+            renderContractDetail();
+            return;
+          }
+          const index = sources.findIndex((item) => item.id === node.dataset.lane);
+          if (index >= 0) renderSource(index);
+        });
+      });
+      const gate = $(".handoff-gate", routeEl);
+      if (gate) {
+        const open = () => renderContractDetail();
+        gate.addEventListener("click", open);
+        gate.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          open();
+        });
+      }
     };
 
-    const renderStats = (source) => {
-      if (isLimen(source)) {
-        statsEl.innerHTML = (source.stats || []).map((stat) => (
-          '<span class="instrument-stat"><b>' + esc(stat.value) + "</b> " + esc(stat.label) + "</span>"
-        )).join("");
-        return;
-      }
-      if (source.observed) {
-        const alert = source.alert || {};
-        statsEl.innerHTML =
-          '<span class="instrument-stat"><b>' + esc(number((alert.route || []).length)) + "</b> principals</span>" +
-          '<span class="instrument-stat"><b>' + esc(number((alert.edges || []).length)) + "</b> observed edges</span>" +
-          '<span class="instrument-stat"><b>' + esc(number((alert.cut || []).length)) + "</b> cut actions</span>" +
-          '<span class="instrument-stat"><b>' + esc(alert.account) + "</b> account</span>";
-      } else {
-        statsEl.innerHTML = (source.stats || []).map((stat) => (
-          '<span class="instrument-stat"><b>' + esc(stat.value) + "</b> " + esc(stat.label) + "</span>"
-        )).join("");
-      }
+    function renderContractDetail() {
+      const apsis = sources.find((source) => source.id === "apsis");
+      const limen = sources.find((source) => source.id === "limen");
+      $$(".handoff-node.is-active", routeEl).forEach((node) => node.classList.remove("is-active"));
+      $$(".handoff-lane.is-active", routeEl).forEach((lane) => lane.classList.remove("is-active"));
+      const gate = $(".handoff-gate", routeEl);
+      if (gate) gate.classList.add("is-active");
+      const apEdges = apsis ? ((apsis.alert || {}).edges || []).length : 0;
+      const apCut = apsis ? ((apsis.alert || {}).cut || []).length : 0;
+      const limEdges = limen ? ((limen.metrics || {}).observed_edges || 0) : 0;
+      const limEvents = limen ? ((limen.metrics || {}).cited_events || 0) : 0;
+      detailEl.innerHTML =
+        '<div class="instrument-detail-head"><div><span class="instrument-id">SHARED / CONTRACT</span>' +
+        "<h4>One intake, two evidence shapes.</h4>" +
+        '<div class="instrument-meta"><span class="instrument-chip is-high">2 delivered</span>' +
+        "<span>penumbra.alert/v1</span><span>penumbra.evidence/v1</span><span>9 observed edges</span></div></div></div>" +
+        '<p class="instrument-copy">Apsis sends a seven-hop identity route with a two-action cut. Limen sends a one-hop network signal with a DNS heartbeat and 26 cited capture events. Both validate against the copied contracts and converge on the same intake.</p>' +
+        '<div class="handoff-columns"><div><h5>Apsis / identity</h5><ul class="instrument-list">' +
+          "<li><b>" + esc(apEdges) + "</b> observed edges</li>" +
+          "<li><b>" + esc(apCut) + "</b> cut actions</li>" +
+          "<li><b>7</b> principals</li>" +
+          "<li><b>CloudTrail</b> evidence</li>" +
+        '</ul></div><div><h5>Limen / network</h5><ul class="instrument-list">' +
+          "<li><b>" + esc(limEdges) + "</b> observed edges</li>" +
+          "<li><b>" + esc(limEvents) + "</b> cited events</li>" +
+          "<li><b>9.02s</b> beacon cadence</li>" +
+          "<li><b>PCAP</b> provenance</li>" +
+        "</ul></div></div>" +
+        '<div class="handoff-contract"><b>Shared contract.</b> The alert names the route and edges; the evidence manifest carries the events and capture provenance; the case and response close the loop. Apsis uses v1, Limen adds the additive v1.1 capture block and event ids.</div>' +
+        '<p class="handoff-read"><b>How the intake is read.</b> Select a lane or a node to read its evidence. The gate is the common contract, not a connector: no shared database, no cross-repository import.</p>';
+    }
+
+    const renderStats = () => {
+      const apsis = sources.find((source) => source.id === "apsis");
+      const limen = sources.find((source) => source.id === "limen");
+      const apEdges = apsis ? ((apsis.alert || {}).edges || []).length : 0;
+      const apCut = apsis ? ((apsis.alert || {}).cut || []).length : 0;
+      const limEdges = limen ? ((limen.metrics || {}).observed_edges || 0) : 0;
+      const limEvents = limen ? ((limen.metrics || {}).cited_events || 0) : 0;
+      statsEl.innerHTML =
+        '<span class="instrument-stat"><b>' + esc(number(apEdges)) + "</b> Apsis edges</span>" +
+        '<span class="instrument-stat"><b>' + esc(number(apCut)) + "</b> Apsis cut</span>" +
+        '<span class="instrument-stat"><b>' + esc(number(limEdges)) + "</b> Limen edges</span>" +
+        '<span class="instrument-stat"><b>' + esc(number(limEvents)) + "</b> Limen events</span>" +
+        '<span class="instrument-stat"><b>' + esc(number(apEdges + limEdges)) + "</b> total observed</span>";
     };
 
     function renderObserved(source, step) {
@@ -1085,29 +1153,24 @@
 
     function renderStep(index) {
       const source = sources[activeSource];
-      if (isLimen(source)) {
-        const nodes = $$(".signal-node, .signal-mobile-node", routeEl);
-        if (!nodes.length) return;
-        activeStep = Math.max(0, Math.min(index, 3));
-        nodes.forEach((node, position) => {
-          const active = position % 4 === activeStep;
-          node.classList.toggle("is-active", active);
-          node.classList.toggle("is-past", (position % 4) < activeStep);
-          node.setAttribute("aria-pressed", String(active));
-        });
-        renderLimen(source, nodes[activeStep].dataset.node);
-        return;
-      }
-      const stops = $$(".handoff-stop", routeEl);
-      if (!stops.length) return;
-      activeStep = Math.max(0, Math.min(index, stops.length - 1));
-      stops.forEach((stop, position) => {
-        stop.classList.toggle("is-active", position === activeStep);
-        stop.classList.toggle("is-past", position < activeStep);
-        stop.setAttribute("aria-pressed", String(position === activeStep));
+      const lane = isLimen(source) ? "limen" : "apsis";
+      const nodes = $$(".handoff-node[data-lane='" + lane + "']", routeEl);
+      if (!nodes.length) return;
+      activeStep = Math.max(0, Math.min(index, nodes.length - 1));
+      nodes.forEach((node, position) => {
+        node.classList.toggle("is-active", position === activeStep);
+        node.classList.toggle("is-past", position < activeStep);
+        node.setAttribute("aria-pressed", String(position === activeStep));
       });
-      if (source.observed) renderObserved(source, activeStep);
-      else renderPlanned(source, activeStep);
+      $$(".handoff-node[data-lane='" + (lane === "limen" ? "apsis" : "limen") + "']", routeEl).forEach((node) => {
+        node.classList.remove("is-active", "is-past");
+        node.setAttribute("aria-pressed", "false");
+      });
+      $$(".handoff-lane", routeEl).forEach((item) => item.classList.toggle("is-active", item.dataset.lane === lane));
+      const gate = $(".handoff-gate", routeEl);
+      if (gate) gate.classList.remove("is-active");
+      if (isLimen(source)) renderLimen(source, nodes[activeStep].dataset.node);
+      else renderObserved(source, activeStep);
     }
 
     function renderSource(index) {
@@ -1119,54 +1182,28 @@
         tab.setAttribute("aria-selected", String(position === index));
       });
       detailEl.setAttribute("aria-labelledby", "handoff-source-" + index);
-      routeEl.setAttribute("aria-label", isLimen(source) ? "Signal constellation" : source.observed ? "Observed route" : "Planned stages");
-      if (isLimen(source)) {
-        titleEl.textContent = "Limen sent a signal.";
-        ledeEl.innerHTML = "A validated <code>flow.suspicious</code> finding: a 9.02-second TCP beacon, a supporting DNS heartbeat, and 26 cited events. Select a node to read the evidence behind it.";
-      } else if (source.observed) {
-        titleEl.textContent = "Apsis sent a route.";
-        ledeEl.innerHTML = "A validated <code>penumbra.alert/v1</code> and <code>penumbra.evidence/v1</code> manifest from the observed-path case. Select any hop to see the CloudTrail event that observes it.";
-      } else {
-        titleEl.textContent = "Network hunting has a plan.";
-        ledeEl.innerHTML = "No capture exists yet. The same <code>penumbra.evidence/v1</code> manifest is reserved, and the figure shows the planned stages and the artifacts required before Penumbra accepts a finding.";
-      }
-      if (isLimen(source)) {
-        scoreEl.textContent = number((source.metrics || {}).observed_edges || 2);
-        scoreLabel.textContent = "observed edges";
-        hintEl.textContent = "Select a node, or use the left and right arrow keys, to trace the beacon from host to DNS to C2 to capture.";
-        if (traceBtn) {
-          traceBtn.hidden = false;
-          traceBtn.textContent = "Trace the beacon";
-        }
-      } else if (source.observed) {
-        scoreEl.textContent = number(((source.alert || {}).edges || []).length);
-        scoreLabel.textContent = "observed edges";
-        hintEl.textContent = "Each stop names the edge that leaves it. Select a stop, or press the left and right arrow keys, to read the event behind that edge.";
-        if (traceBtn) {
-          traceBtn.hidden = false;
-          traceBtn.textContent = "Trace the route";
-        }
-      } else {
-        scoreEl.textContent = "—";
-        scoreLabel.textContent = "no capture yet";
-        hintEl.textContent = "Each stop is a planned stage. Select a stage to see the evidence it must produce before the handoff is accepted.";
-        if (traceBtn) traceBtn.hidden = true;
+      routeEl.setAttribute("aria-label", "Handoff convergence");
+      titleEl.textContent = "Two sources, one intake.";
+      ledeEl.innerHTML = "Apsis sends an identity route; Limen sends a network signal. Both validate against the same <code>penumbra.alert/v1</code> and <code>penumbra.evidence/v1</code> contracts. Select a lane or the intake gate.";
+      const apsis = sources.find((item) => item.id === "apsis");
+      const limen = sources.find((item) => item.id === "limen");
+      const apEdges = apsis ? ((apsis.alert || {}).edges || []).length : 0;
+      const limEdges = limen ? ((limen.metrics || {}).observed_edges || 0) : 0;
+      scoreEl.textContent = number(apEdges + limEdges);
+      scoreLabel.textContent = "observed edges";
+      hintEl.textContent = "Select a lane or node, or press the left and right arrow keys, to read the evidence. The gate opens the shared contract.";
+      if (traceBtn) {
+        traceBtn.hidden = false;
+        traceBtn.textContent = "Trace the handoff";
       }
       renderRoute(source);
-      renderStats(source);
+      renderStats();
       renderStep(0);
-      if (isLimen(source)) {
-        noteEl.innerHTML = "Contract validated against the copied schemas. Source: " +
-          '<a href="' + esc(source.repo || "https://github.com/Meruyert5/limen") + '" target="_blank" rel="noreferrer">Limen repository</a>; data: ' +
-          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">integrations/network</a>.';
-      } else if (source.observed) {
-        noteEl.innerHTML = "Contract validated against the copied schemas. Source: " +
-          '<a href="' + esc(source.repo || "https://github.com/Meruyert5/apsis") + '" target="_blank" rel="noreferrer">Apsis repository</a>; data: ' +
-          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">integrations/apsis</a>.';
-      } else {
-        noteEl.innerHTML = "Nothing here is observed. The plan and acceptance checklist are in " +
-          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">integrations/network</a>; the roadmap marks the project planned.';
-      }
+      noteEl.innerHTML = "Both contracts validate against the copied schemas. Sources: " +
+        '<a href="https://github.com/Meruyert5/apsis" target="_blank" rel="noreferrer">Apsis</a> + ' +
+        '<a href="https://github.com/Meruyert5/limen" target="_blank" rel="noreferrer">Limen</a>; data: ' +
+        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">apsis</a> / ' +
+        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">network</a>.';
     }
 
     sourceTabs.innerHTML = sources.map((source, index) => (
@@ -1187,14 +1224,15 @@
     });
     routeEl.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      const stops = $$(".handoff-stop, .signal-node, .signal-mobile-node", routeEl);
+      const lane = isLimen(sources[activeSource]) ? "limen" : "apsis";
+      const stops = $$(".handoff-node[data-lane='" + lane + "']", routeEl);
       const current = stops.indexOf(document.activeElement);
       if (current < 0) return;
       event.preventDefault();
       const next = (current + (event.key === "ArrowRight" ? 1 : -1) + stops.length) % stops.length;
       stops[next].focus();
       stopTrace();
-      renderStep(isLimen(sources[activeSource]) ? next % 4 : next);
+      renderStep(next);
     });
     if (traceBtn) {
       traceBtn.addEventListener("click", () => {
@@ -1241,27 +1279,11 @@
     $("#roadmapTitle").textContent = roadmap.title || "Three complete projects, one shared evidence shape.";
     const positions = [{ x: 50, y: 20 }, { x: 75, y: 76 }, { x: 25, y: 76 }];
     $("#roadmapOrbit").innerHTML =
-      '<span class="vinyl-shadow" aria-hidden="true"></span>' +
-      '<span class="vinyl-disc" aria-hidden="true">' +
-        '<span class="vinyl-grooves"></span>' +
-        '<span class="vinyl-light"></span>' +
-        '<span class="vinyl-sheen"></span>' +
-        '<span class="vinyl-label"><b>' + items.length + '</b><span>projects</span><small>33⅓ / a-side</small></span>' +
-        '<span class="tonearm"><svg viewBox="0 0 220 220">' +
-          '<defs><linearGradient id="vinylArm" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#F7E8CF"></stop><stop offset="1" stop-color="#8C7658"></stop>' +
-          '</linearGradient></defs>' +
-          '<circle cx="174" cy="28" r="15" fill="#120D0A" stroke="#8C7658" stroke-width="1.2"></circle>' +
-          '<circle cx="174" cy="28" r="6" fill="#F2A33A"></circle>' +
-          '<path d="M174 28 C160 74 139 108 102 132" fill="none" stroke="url(#vinylArm)" stroke-width="4.5" stroke-linecap="round"></path>' +
-          '<path d="M174 28 C160 74 139 108 102 132" fill="none" stroke="#FFF4DE" stroke-opacity=".42" stroke-width="1" stroke-linecap="round"></path>' +
-          '<g transform="rotate(-28 100 132)">' +
-            '<rect x="86" y="125" width="30" height="12" rx="2" fill="#D8C3A0" stroke="#6E5A42" stroke-width="1"></rect>' +
-            '<circle cx="93" cy="131" r="2" fill="#8F2F16"></circle>' +
-          '</g>' +
-          '<path d="M96 140 L91 147" stroke="#F7C96D" stroke-width="1.5" stroke-linecap="round"></path>' +
-          '<circle cx="90" cy="149" r="2" fill="#F2A33A"></circle>' +
-        '</svg></span>' +
+      '<span class="portfolio-disc" aria-hidden="true">' +
+        '<span class="portfolio-ring r1"></span>' +
+        '<span class="portfolio-ring r2"></span>' +
+        '<span class="portfolio-ring r3"></span>' +
+        '<span class="portfolio-center"><b>' + items.length + '</b><span>projects</span><small>one evidence shape</small></span>' +
       '</span>' +
       items.map((project, index) => {
         const pos = positions[index % positions.length];

@@ -53,7 +53,7 @@
         }
       ],
       "done": "A reviewer can follow a hunt or a case from telemetry to verdict without reading the source code.",
-      "scale": "9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline"
+      "scale": "9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline; 494,004-event scale baseline"
     },
     {
       "id": "apsis",

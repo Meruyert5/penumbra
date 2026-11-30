@@ -64,6 +64,7 @@ The generated events and result files are gitignored.
 |---|---:|---:|---:|---|
 | Committed dashboard run | 9,224 | 50 | 9 | Synthetic scenarios + baseline |
 | Large benign baseline | 89,704 | 1 | 0 | Synthetic benign only |
+| Scale benign baseline | 494,004 | 1 | 3 | Synthetic benign only, 55x |
 | OTRF Sample A | 110 | 1 | 0 | Real Windows Security 1102 |
 | OTRF Sample B | 118 | 3 | 0 | Real Sysmon/Security capture |
 
