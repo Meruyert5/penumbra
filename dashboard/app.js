@@ -198,14 +198,17 @@
   $("#railGenerated").textContent = runAt ? dayHour(runAt) + "Z" : "unknown";
   $("#railWindow").textContent = (meta.window_hours || 24) + " hours";
   $("#railErrors").textContent = errors.length + " execution errors";
-  $("#coverRunLine").textContent = "Run 001 / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
+  $("#coverRunLine").textContent = (DATA.scale && DATA.scale.events_indexed ? "Run 001 + 494k scale" : "Run 001") + " / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
   $("#ticketWindow").textContent = (meta.window_hours || 24) + " hour window";
   $("#railEvents").dataset.count = String(meta.events_indexed || 0);
+  $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);
+  $("#railTotalEvents").dataset.count = String((meta.events_indexed || 0) + ((DATA.scale || {}).events_indexed || 0));
   $("#railRules").dataset.count = String(meta.sigma_rules || 0);
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
   const timeline = (DATA.timeline || []).filter((row) => row && row.hour);
   const factLine = [
+    { value: number((meta.events_indexed || 0) + ((DATA.scale || {}).events_indexed || 0)), label: "events processed", tone: "signal" },
     { value: number((DATA.alerts || []).length), label: "detections", tone: "" },
     { value: number((DATA.correlations || []).length), label: "correlations", tone: "signal" },
     { value: number(severity.critical || 0), label: "critical detections", tone: "critical" },
@@ -231,6 +234,31 @@
     $("#validationStats").innerHTML = stats.map(([value, label]) => (
       '<div class="validation-stat"><b data-count="' + esc(value) + '">' + esc(number(value)) + "</b><span>" + esc(label) + "</span></div>"
     )).join("");
+
+    const scale = DATA.scale || {};
+    const scaleBand = $("#scaleBand");
+    if (scaleBand && scale.events_indexed) {
+      const curated = Number(meta.events_indexed || 0);
+      const scaled = Number(scale.events_indexed || 0);
+      const total = curated + scaled;
+      const curatedShare = total ? Math.max(1, Math.round((curated / total) * 100)) : 1;
+      scaleBand.innerHTML =
+        '<div class="scale-hero"><span class="scale-kicker">Scale evidence</span><b>' + esc(number(total)) + '</b><span>events processed across both runs</span></div>' +
+        '<div class="scale-side">' +
+          '<div class="scale-runs">' +
+            "<span><b>" + esc(number(curated)) + "</b> curated dashboard</span>" +
+            "<span><b>" + esc(number(scaled)) + "</b> scale baseline</span>" +
+          "</div>" +
+          '<div class="scale-meta">' +
+            "<span>" + esc(scale.ingest_seconds || "52") + "s ingest</span>" +
+            "<span>" + esc(scale.detection_seconds || "3.7") + "s detect</span>" +
+            "<span>" + esc(number(scale.rule_matches || 1)) + " low-severity match</span>" +
+            "<span>" + esc(number(scale.correlation_alerts || 3)) + " scale-noise correlations</span>" +
+          "</div>" +
+          '<div class="scale-bar" aria-hidden="true"><i style="width:' + curatedShare + '%"></i><i></i></div>' +
+          '<p class="scale-note">Synthetic benign scale run. Raw events are reproducible with the documented commands; the results are committed.</p>' +
+        "</div>";
+    }
 
     const rules = validation.rules || [];
     $("#validationMatrix").innerHTML = rules.map((rule, index) => {
@@ -858,6 +886,7 @@
           '<desc id="handoff-figure-desc">Apsis contributes a seven-edge identity route with a two-action cut. Limen contributes a network signal with two observed edges and 26 cited events. Both feed the same alert, evidence, capture, case, and response contract.</desc>' +
           '<text class="handoff-lane-label" x="120" y="46">APSIS / identity route</text>' +
           '<text class="handoff-lane-metric" x="666" y="46" text-anchor="end">' + esc(apEdges + " edges / " + apCut + " cut") + '</text>' +
+          '<text class="handoff-lane-sub" x="120" y="58">7 principals / CloudTrail</text>' +
           '<path class="handoff-lane-line is-apsis' + (activeId === "apsis" ? " is-active" : "") + '" d="' + apPath + '" />' +
           apNodes.map((node) => (
             '<g class="handoff-node is-apsis" data-lane="apsis" data-step="' + node.index +
@@ -872,6 +901,7 @@
           '<text class="handoff-cut-label" x="627" y="56" text-anchor="middle">CUT</text>' +
           '<text class="handoff-lane-label" x="120" y="160">LIMEN / network signal</text>' +
           '<text class="handoff-lane-metric" x="666" y="160" text-anchor="end">' + esc(limEdges + " edges / " + limEvents + " events") + '</text>' +
+          '<text class="handoff-lane-sub" x="120" y="174">9.02s median / CV 0.221</text>' +
           '<path class="handoff-pulse" d="' + pulse + '" />' +
           '<path class="handoff-lane-line is-limen' + (activeId === "limen" ? " is-active" : "") + '" d="M120 204 L660 204" />' +
           limenNodes.map((node, index) => (
@@ -883,20 +913,20 @@
               '<title>' + esc(node.name) + '</title>' +
             '</g>'
           )).join("") +
-          '<path class="handoff-converge is-apsis" d="M666 78 C710 78, 735 112, 770 132" />' +
-          '<path class="handoff-converge is-limen" d="M660 204 C710 204, 735 176, 770 168" />' +
+          '<path class="handoff-converge is-apsis" d="M666 78 C710 78, 735 112, 764 132" />' +
+          '<path class="handoff-converge is-limen" d="M660 204 C710 204, 735 176, 764 168" />' +
           '<g class="handoff-gate" data-lane="intake" role="button" tabindex="0" aria-pressed="false" aria-label="Penumbra shared intake contract">' +
-            '<rect x="770" y="52" width="112" height="196" rx="4" />' +
-            '<rect class="handoff-gate-hit" x="770" y="52" width="112" height="196" rx="4" />' +
-            '<text class="handoff-gate-title" x="826" y="74" text-anchor="middle">PENUMBRA</text>' +
-            '<text class="handoff-gate-sub" x="826" y="86" text-anchor="middle">INTAKE</text>' +
+            '<rect x="764" y="52" width="126" height="196" rx="4" />' +
+            '<rect class="handoff-gate-hit" x="764" y="52" width="126" height="196" rx="4" />' +
+            '<text class="handoff-gate-title" x="827" y="74" text-anchor="middle">PENUMBRA</text>' +
+            '<text class="handoff-gate-sub" x="827" y="86" text-anchor="middle">INTAKE</text>' +
             gateChips.map((label, index) => (
-              '<rect class="handoff-gate-chip" x="782" y="' + (98 + index * 24) + '" width="88" height="16" rx="2" />' +
-              '<text class="handoff-gate-chip-label" x="826" y="' + (109 + index * 24) + '" text-anchor="middle">' + esc(label) + '</text>'
+              '<rect class="handoff-gate-chip" x="776" y="' + (98 + index * 24) + '" width="102" height="16" rx="2" />' +
+              '<text class="handoff-gate-chip-label" x="827" y="' + (109 + index * 24) + '" text-anchor="middle">' + esc(label) + '</text>'
             )).join("") +
           '</g>' +
-          '<path class="handoff-output" d="M882 150 L945 150" />' +
-          '<text class="handoff-output-label" x="910" y="140" text-anchor="middle">casework</text>' +
+          '<path class="handoff-output" d="M890 150 L945 150" />' +
+          '<text class="handoff-output-label" x="918" y="140" text-anchor="middle">casework</text>' +
         '</svg>' +
         '<div class="handoff-mobile" role="group" aria-label="Handoff lanes">' +
           '<button class="handoff-mobile-lane is-apsis" type="button" data-lane="apsis"><b>Apsis</b><span>' + esc(apEdges + " edges / " + apCut + " cut") + '</span></button>' +

@@ -78,6 +78,7 @@ Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, 
 |---|---|
 | **Detections** | 50 Sigma rules and 8 correlation specs |
 | **Telemetry** | 9,224 deterministic events across Windows, Linux, web, AWS, and network flows |
+| **Scale** | 503,228 events processed across the 9,224-event curated run and the 494,004-event scale baseline |
 | **Scenarios** | 34 attack scenarios plus a benign baseline, spread across a 24-hour window |
 | **Coverage** | 48 ATT&CK techniques, 13 tactics, 45 of 45 priority techniques, 0 gaps |
 | **Hunts** | 4 hypothesis-driven hunts over 9,224 events, with evidence and detection changes |

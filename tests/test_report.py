@@ -105,8 +105,10 @@ def test_payload_has_every_dashboard_field(tmp_path):
         RULES,
         CASES,
     )
-    for key in ("meta", "severity", "alerts", "correlations", "timeline", "hosts", "sources", "coverage", "cases", "validation", "hunts", "roadmap", "response", "cloud_pack", "ir", "handoff", "pipeline"):
+    for key in ("meta", "severity", "alerts", "correlations", "timeline", "hosts", "sources", "coverage", "cases", "validation", "scale", "hunts", "roadmap", "response", "cloud_pack", "ir", "handoff", "pipeline"):
         assert key in payload
+    assert payload["scale"]["events_indexed"] == 494004
+    assert payload["scale"]["correlation_alerts"] == 3
     assert payload["validation"]["totals"]["rules_total"] == 50
     assert payload["validation"]["totals"]["real_matches"] == 5
     assert payload["validation"]["totals"]["not_evaluable"] == 0

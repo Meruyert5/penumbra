@@ -132,7 +132,9 @@
           <dl class="ticket-rows">
             <div><dt>Generated</dt><dd id="railGenerated">loading</dd></div>
             <div><dt>Window</dt><dd id="railWindow">24 hours</dd></div>
-            <div><dt>Telemetry</dt><dd><b data-count id="railEvents">0</b> events</dd></div>
+            <div><dt>Curated</dt><dd><b data-count id="railEvents">0</b> events</dd></div>
+            <div><dt>Scale run</dt><dd><b data-count id="railScaleEvents">0</b> events</dd></div>
+            <div><dt>Total</dt><dd><b data-count id="railTotalEvents">0</b> events</dd></div>
             <div><dt>Library</dt><dd><b data-count id="railRules">0</b> Sigma rules</dd></div>
             <div><dt>Correlation</dt><dd><b data-count id="railCorr">0</b> specs</dd></div>
             <div><dt>Seed</dt><dd>1337</dd></div>
@@ -523,6 +525,7 @@
         </div>
       </div>
       <div class="validation-stats" id="validationStats"></div>
+      <div class="scale-band" id="scaleBand" aria-label="Scale evidence"></div>
       <div class="validation-body">
         <figure class="validation-plate">
           <figcaption class="validation-cap"><span>Rule status</span><span id="validationCount">loading</span></figcaption>

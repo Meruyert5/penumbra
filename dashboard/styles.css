@@ -10350,3 +10350,134 @@ body::after { display: none; }
 @media (max-width: 720px) {
   #roadmapPanel .roadmap-orbit { width: min(100%, 270px); }
 }
+.handoff-lane-label {
+  fill: rgba(246,244,241,.58);
+  font: 600 8.5px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.handoff-lane-metric {
+  fill: rgba(246,244,241,.48);
+  font: 500 8px var(--mono);
+  letter-spacing: .04em;
+}
+.handoff-lane-sub {
+  fill: rgba(246,244,241,.34);
+  font: 500 6.5px var(--mono);
+  letter-spacing: .04em;
+}
+.handoff-node text {
+  fill: rgba(246,244,241,.78);
+  font: 600 7.5px var(--mono);
+  text-anchor: middle;
+}
+.handoff-node-label {
+  fill: rgba(246,244,241,.52);
+  font: 500 7px var(--mono);
+  letter-spacing: .06em;
+}
+.handoff-cut-label {
+  fill: var(--critical);
+  font: 600 7px var(--mono);
+  letter-spacing: .1em;
+}
+.handoff-pulse { fill: none; stroke: rgba(111,217,227,.36); stroke-width: 1; filter: drop-shadow(0 0 3px rgba(111,217,227,.35)); }
+.handoff-gate > rect:first-child {
+  fill: #0B0A09;
+  stroke: rgba(246,244,241,.28);
+  filter: drop-shadow(0 0 14px rgba(248,143,34,.18));
+}
+.handoff-gate-title {
+  fill: var(--sun-2);
+  font: 600 8px var(--mono);
+  letter-spacing: .14em;
+}
+.handoff-gate-sub {
+  fill: rgba(246,244,241,.52);
+  font: 500 6.5px var(--mono);
+  letter-spacing: .16em;
+}
+.handoff-gate-chip-label {
+  fill: rgba(246,244,241,.62);
+  font: 500 6.5px var(--mono);
+  letter-spacing: .04em;
+}
+.handoff-output-label {
+  fill: rgba(246,244,241,.46);
+  font: 500 6.5px var(--mono);
+  letter-spacing: .08em;
+}
+.handoff-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 4px 0;
+  color: rgba(246,244,241,.46);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* ------------------------------------------------------------- scale band */
+.scale-band {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 18px 22px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #2a211b;
+  border-top: 3px solid var(--accent);
+  border-radius: 2px 20px 2px 2px;
+  background:
+    radial-gradient(420px 140px at 8% -20%, rgba(248,143,34,.12), transparent 70%),
+    #0B0A09;
+  color: rgba(246,244,241,.8);
+  box-shadow: 8px 8px 0 rgba(20,18,16,.08);
+}
+.scale-kicker {
+  color: var(--sun-2);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.scale-hero b {
+  display: block;
+  margin: 7px 0 4px;
+  color: var(--sun-2);
+  font: 500 clamp(42px, 5vw, 64px)/.9 var(--serif);
+  letter-spacing: -.04em;
+}
+.scale-hero span {
+  display: block;
+  max-width: 26ch;
+  color: rgba(246,244,241,.58);
+  font: 500 9px/1.4 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.scale-side { min-width: 0; }
+.scale-runs { display: flex; flex-wrap: wrap; gap: 6px; }
+.scale-runs span {
+  padding: 6px 8px;
+  border: 1px solid rgba(255,227,179,.16);
+  border-radius: 2px;
+  color: rgba(246,244,241,.56);
+  font: 500 8px/1.2 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.scale-runs b { color: #F6F4F1; font-weight: 600; }
+.scale-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: rgba(246,244,241,.46); font: 500 8px/1.2 var(--mono); letter-spacing: .04em; }
+.scale-bar {
+  display: flex;
+  height: 3px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: rgba(255,227,179,.08);
+}
+.scale-bar i:first-child { background: var(--sun-2); }
+.scale-bar i:last-child { flex: 1; background: rgba(111,217,227,.6); }
+.scale-note { margin: 8px 0 0; color: rgba(246,244,241,.36); font: 500 8px/1.4 var(--mono); }
+@media (max-width: 720px) {
+  .scale-band { grid-template-columns: 1fr; padding: 14px; }
+  .scale-hero b { font-size: 48px; }
+}

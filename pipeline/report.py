@@ -304,6 +304,9 @@ def build_payload(
     validation_path = DOCS_DIR / "validation" / "results.json"
     validation = json.loads(validation_path.read_text(encoding="utf-8")) if validation_path.is_file() else None
 
+    scale_path = DOCS_DIR / "validation" / "scale-results.json"
+    scale = json.loads(scale_path.read_text(encoding="utf-8")) if scale_path.is_file() else None
+
     hunts_path = ROOT / "hunts" / "results.json"
     hunts = json.loads(hunts_path.read_text(encoding="utf-8")) if hunts_path.is_file() else None
 
@@ -368,6 +371,7 @@ def build_payload(
         "coverage": coverage,
         "cases": cases,
         "validation": validation,
+        "scale": scale,
         "hunts": hunts,
         "roadmap": roadmap,
         "response": response,
