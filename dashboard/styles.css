@@ -10481,3 +10481,12 @@ body::after { display: none; }
   .scale-band { grid-template-columns: 1fr; padding: 14px; }
   .scale-hero b { font-size: 48px; }
 }
+/* Keep copy buttons aligned even when a long command wraps. */
+.terminal .cmd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.terminal .cmd code { min-width: 0; }
+.terminal .cmd button { justify-self: end; }
+.terminal .cmd-out { grid-column: 1 / -1; flex-basis: auto; }
