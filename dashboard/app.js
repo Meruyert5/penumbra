@@ -773,6 +773,7 @@
     let traceTimer = null;
     let activeSource = 0;
     let activeStep = 0;
+    const isLimen = (source) => Boolean(source) && source.id === "limen";
 
     const stopTrace = () => {
       if (traceTimer) {
@@ -780,7 +781,7 @@
         traceTimer = null;
       }
       if (traceBtn) {
-        traceBtn.textContent = "Trace the route";
+        traceBtn.textContent = isLimen(sources[activeSource]) ? "Trace the beacon" : "Trace the route";
         traceBtn.setAttribute("aria-pressed", "false");
       }
     };
@@ -823,7 +824,73 @@
       "</button>"
     );
 
+    function signalFigure(source) {
+      const metrics = source.metrics || {};
+      const nodes = [
+        { id: "host", x: 178, y: 190, r: 30, label: "192.168.1.115", sub: "source host", cls: "host", labelY: 238, subY: 250, aria: "Source host 192.168.1.115" },
+        { id: "dns", x: 718, y: 286, r: 25, label: "ddns.net", sub: "53 / DNS heartbeat", cls: "dns", labelY: 332, subY: 344, aria: "DNS heartbeat ddns.net port 53" },
+        { id: "c2", x: 718, y: 108, r: 27, label: "41.108.179.197", sub: "1177 / TCP", cls: "c2", labelY: 156, subY: 168, aria: "C2 destination 41.108.179.197 port 1177" },
+        { id: "capture", x: 176, y: 326, r: 22, label: "ctu6-malware-1", sub: "capture", cls: "capture", labelY: 366, subY: 378, aria: "Capture ctu6-malware-1" }
+      ];
+      return (
+        '<figure class="signal-figure">' +
+        '<svg viewBox="0 0 900 380" role="img" aria-labelledby="limen-signal-title limen-signal-desc">' +
+          '<title id="limen-signal-title">Limen signal constellation</title>' +
+          '<desc id="limen-signal-desc">Source host 192.168.1.115 connects to a C2 destination and a DNS heartbeat; the capture node anchors the evidence.</desc>' +
+          '<path class="signal-edge is-flow" d="M206 178 C 380 82, 566 76, 690 104" />' +
+          '<path class="signal-edge is-dns" d="M208 202 C 400 288, 566 300, 692 286" />' +
+          '<path class="signal-edge is-capture" d="M178 304 C 178 274, 178 242, 178 220" />' +
+          '<text class="signal-edge-label" x="440" y="72">' + esc(number(metrics.beacon_contacts || 7046)) + " contacts</text>" +
+          '<text class="signal-edge-label is-dns" x="440" y="322">' + esc(number(metrics.dns_queries || 7342)) + " queries</text>" +
+          '<text class="signal-edge-label is-capture" x="292" y="264">26 cited events</text>' +
+          nodes.map((node) => (
+            '<g class="signal-node is-' + node.cls + '" data-node="' + node.id +
+            '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(node.aria) + '">' +
+              '<circle class="signal-halo" cx="' + node.x + '" cy="' + node.y + '" r="' + (node.r + 9) + '" />' +
+              '<circle class="signal-disc" cx="' + node.x + '" cy="' + node.y + '" r="' + node.r + '" />' +
+              '<text class="signal-label" x="' + node.x + '" y="' + node.labelY + '">' + esc(node.label) + '</text>' +
+              '<text class="signal-sub" x="' + node.x + '" y="' + node.subY + '">' + esc(node.sub) + '</text>' +
+            '</g>'
+          )).join("") +
+        '</svg>' +
+        '<div class="signal-mobile" role="group" aria-label="Signal nodes">' +
+          nodes.map((node) => (
+            '<button class="signal-mobile-node is-' + node.cls + '" type="button" data-node="' + node.id + '" aria-pressed="false">' +
+              '<b>' + esc(node.label) + '</b><span>' + esc(node.sub) + '</span>' +
+            '</button>'
+          )).join("") +
+        '</div>' +
+        '<div class="signal-hud" aria-hidden="true">' +
+          '<span><b>' + esc(String(metrics.median_seconds || "9.02")) + 's</b> median</span>' +
+          '<span><b>' + esc(String(metrics.cv || "0.221")) + '</b> CV</span>' +
+          '<span><b>' + esc(String(metrics.destinations || "3")) + '</b> destinations</span>' +
+        '</div>' +
+        '<figcaption class="signal-legend"><span class="is-flow">flow</span><span class="is-dns">DNS heartbeat</span><span class="is-capture">capture</span></figcaption>' +
+        '</figure>'
+      );
+    }
+
     const renderRoute = (source) => {
+      if (isLimen(source)) {
+        routeEl.innerHTML = signalFigure(source);
+        routeEl.classList.remove("is-planned-route");
+        routeEl.classList.add("is-signal-route");
+        $$(".signal-node, .signal-mobile-node", routeEl).forEach((node, index) => {
+          const step = index % 4;
+          node.addEventListener("click", () => {
+            stopTrace();
+            renderStep(step);
+          });
+          node.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            stopTrace();
+            renderStep(step);
+          });
+        });
+        return;
+      }
+      routeEl.classList.remove("is-signal-route");
       if (source.observed) {
         const route = (source.alert || {}).route || [];
         routeEl.innerHTML = route.map((name, index) => observedStop(name, index, source))
@@ -843,6 +910,12 @@
     };
 
     const renderStats = (source) => {
+      if (isLimen(source)) {
+        statsEl.innerHTML = (source.stats || []).map((stat) => (
+          '<span class="instrument-stat"><b>' + esc(stat.value) + "</b> " + esc(stat.label) + "</span>"
+        )).join("");
+        return;
+      }
       if (source.observed) {
         const alert = source.alert || {};
         statsEl.innerHTML =
@@ -909,6 +982,87 @@
         '<p class="handoff-read"><b>How the route is read.</b> Apsis sends the ordered principals and the edge ids. Penumbra joins each id to the evidence manifest. One event per edge marks it observed; the route is observed only when every edge is observed. The cut is the smallest permission set that closes the route, and the guardrails keep it closed.</p>';
     }
 
+    function renderLimen(source, nodeId) {
+      const alert = source.alert || {};
+      const evidence = source.evidence || {};
+      const capture = source.capture || evidence.capture || {};
+      const metrics = source.metrics || {};
+      const events = evidence.events || [];
+      const node = nodeId || "host";
+      const headings = {
+        host: "Source host / 192.168.1.115",
+        c2: "C2 destination / 41.108.179.197:1177",
+        dns: "DNS heartbeat / ddns.net:53",
+        capture: "Capture / ctu6-malware-1"
+      };
+      const copies = {
+        host: "The host is the pivot. It opened 7,046 TCP connections to the primary destination and resolved ddns.net 7,342 times, both inside the same capture window.",
+        c2: "The primary edge is SYN-only: 7,046 attempted contacts and zero bytes transferred. The capture proves repeated attempted contact, not a completed session.",
+        dns: "The DNS heartbeat is supporting behaviour, not a second alert. One unique name and 7,342 queries raise the cost of dismissing the beacon as ordinary traffic.",
+        capture: "The capture is CTU-IDSEVAL-6 malware capture 1, CC-BY-4.0, rebased from a relative clock. Every alert event id exists in this manifest."
+      };
+      let rows = events;
+      if (node === "c2") rows = events.filter((event) => event.kind === "flow" || event.kind === "ids");
+      else if (node === "dns") rows = events.filter((event) => event.kind === "dns");
+      if (!rows.length) rows = events;
+      const eventRow = (row) => (
+        '<tr><td title="' + esc(row.time) + '">' + esc(clock(row.time).slice(0, 5)) + "</td>" +
+        '<td><span class="instrument-chip is-low">' + esc(row.kind || row.action) + "</span></td>" +
+        "<td>" + esc(row.actor) + "</td><td>" + esc(row.target) + "</td>" +
+        "<td>" + esc(row.query || row.id) + "</td></tr>"
+      );
+      const eventTable = (list) => (
+        '<div class="validation-table-wrap"><table class="signal-events"><thead><tr><th>Time</th><th>Kind</th><th>Actor</th><th>Target</th><th>Rule / event</th></tr></thead><tbody>' +
+        list.map(eventRow).join("") + "</tbody></table></div>"
+      );
+      const visibleEvents = rows.slice(0, 8);
+      const remainingEvents = rows.slice(8);
+      const license = capture.license || {};
+      const window = capture.window || evidence.window || {};
+      const provenance =
+        '<div class="handoff-columns">' +
+          "<div><h5>Capture provenance</h5><ul class=\"instrument-list\">" +
+            "<li><b>Source</b> " + esc(capture.source || "CTU-IDSEVAL-6") + "</li>" +
+            "<li><b>Licence</b> " + esc(license.spdx || "CC-BY-4.0") + "</li>" +
+            "<li><b>SHA-256</b> <code class=\"handoff-hash\">" + esc(capture.sha256 || "") + "</code></li>" +
+            "<li><b>Window</b> " + esc((window.from || "") + " / " + (window.to || "")) + "</li>" +
+            "<li><b>Retention</b> " + esc(capture.retention || "Derived metadata only; raw PCAP is not committed.") + "</li>" +
+          "</ul></div>" +
+          "<div><h5>Signal readout</h5><ul class=\"instrument-list\">" +
+            "<li><b>Cadence</b> " + esc(String(metrics.median_seconds || "9.02")) + " s median</li>" +
+            "<li><b>Jitter</b> CV " + esc(String(metrics.cv || "0.221")) + "</li>" +
+            "<li><b>Contacts</b> " + esc(number(metrics.beacon_contacts || 7046)) + "</li>" +
+            "<li><b>DNS queries</b> " + esc(number(metrics.dns_queries || 7342)) + "</li>" +
+            "<li><b>Destinations</b> " + esc(String(metrics.destinations || 3)) + "</li>" +
+          "</ul></div>" +
+        "</div>";
+      detailEl.innerHTML =
+        '<div class="instrument-detail-head"><div><span class="instrument-id">LIMEN / ' + esc(alert.kind || "flow.suspicious") + "</span>" +
+        "<h4>" + esc(headings[node] || headings.host) + "</h4>" +
+        '<div class="instrument-meta"><span class="instrument-chip is-high">malicious</span>' +
+        '<span class="instrument-chip">' + esc(alert.confidence || "high") + "</span>" +
+        "<span>" + esc(alert.technique || "T1071.001") + "</span>" +
+        "<span>" + esc(number(metrics.cited_events || events.length)) + " cited events</span>" +
+        "<span>" + esc(capture.id || alert.capture || "") + "</span></div></div></div>" +
+        '<p class="instrument-copy"><b>' + esc(headings[node] || headings.host) + ".</b> " + esc(copies[node] || copies.host) + "</p>" +
+        '<div class="handoff-signal-stats">' +
+          "<span><b>" + esc(number(metrics.beacon_contacts || 7046)) + "</b> contacts</span>" +
+          "<span><b>" + esc(number(metrics.dns_queries || 7342)) + "</b> DNS queries</span>" +
+          "<span><b>" + esc(String(metrics.median_seconds || "9.02")) + "s</b> median</span>" +
+          "<span><b>" + esc(String(metrics.cv || "0.221")) + "</b> CV</span>" +
+        "</div>" +
+        '<div class="handoff-contract"><b>Why this is malicious.</b> ' + esc(alert.summary || "") + "</div>" +
+        '<div class="handoff-contract is-benign"><b>Benign alternative.</b> ' + esc(alert.benign_alternative || "") + "</div>" +
+        "<h5>Cited " + esc(node === "capture" ? "capture" : node) + " events</h5>" +
+        eventTable(visibleEvents) +
+        (remainingEvents.length
+          ? '<details class="signal-all"><summary>Show all ' + esc(rows.length) + " cited events</summary>" +
+            eventTable(remainingEvents) + "</details>"
+          : "") +
+        provenance +
+        '<p class="handoff-read"><b>How the signal is read.</b> ' + esc(source.how || "") + "</p>";
+    }
+
     function renderPlanned(source, step) {
       const stages = source.stages || [];
       const stage = stages[step] || stages[0] || {};
@@ -931,6 +1085,19 @@
 
     function renderStep(index) {
       const source = sources[activeSource];
+      if (isLimen(source)) {
+        const nodes = $$(".signal-node, .signal-mobile-node", routeEl);
+        if (!nodes.length) return;
+        activeStep = Math.max(0, Math.min(index, 3));
+        nodes.forEach((node, position) => {
+          const active = position % 4 === activeStep;
+          node.classList.toggle("is-active", active);
+          node.classList.toggle("is-past", (position % 4) < activeStep);
+          node.setAttribute("aria-pressed", String(active));
+        });
+        renderLimen(source, nodes[activeStep].dataset.node);
+        return;
+      }
       const stops = $$(".handoff-stop", routeEl);
       if (!stops.length) return;
       activeStep = Math.max(0, Math.min(index, stops.length - 1));
@@ -952,16 +1119,33 @@
         tab.setAttribute("aria-selected", String(position === index));
       });
       detailEl.setAttribute("aria-labelledby", "handoff-source-" + index);
-      routeEl.setAttribute("aria-label", source.observed ? "Observed route" : "Planned stages");
-      titleEl.textContent = source.observed ? "Apsis sent a route." : "Network hunting has a plan.";
-      ledeEl.innerHTML = source.observed
-        ? "A validated <code>penumbra.alert/v1</code> and <code>penumbra.evidence/v1</code> manifest from the observed-path case. Select any hop to see the CloudTrail event that observes it."
-        : "No capture exists yet. The same <code>penumbra.evidence/v1</code> manifest is reserved, and the figure shows the planned stages and the artifacts required before Penumbra accepts a finding.";
-      if (source.observed) {
+      routeEl.setAttribute("aria-label", isLimen(source) ? "Signal constellation" : source.observed ? "Observed route" : "Planned stages");
+      if (isLimen(source)) {
+        titleEl.textContent = "Limen sent a signal.";
+        ledeEl.innerHTML = "A validated <code>flow.suspicious</code> finding: a 9.02-second TCP beacon, a supporting DNS heartbeat, and 26 cited events. Select a node to read the evidence behind it.";
+      } else if (source.observed) {
+        titleEl.textContent = "Apsis sent a route.";
+        ledeEl.innerHTML = "A validated <code>penumbra.alert/v1</code> and <code>penumbra.evidence/v1</code> manifest from the observed-path case. Select any hop to see the CloudTrail event that observes it.";
+      } else {
+        titleEl.textContent = "Network hunting has a plan.";
+        ledeEl.innerHTML = "No capture exists yet. The same <code>penumbra.evidence/v1</code> manifest is reserved, and the figure shows the planned stages and the artifacts required before Penumbra accepts a finding.";
+      }
+      if (isLimen(source)) {
+        scoreEl.textContent = number((source.metrics || {}).observed_edges || 2);
+        scoreLabel.textContent = "observed edges";
+        hintEl.textContent = "Select a node, or use the left and right arrow keys, to trace the beacon from host to DNS to C2 to capture.";
+        if (traceBtn) {
+          traceBtn.hidden = false;
+          traceBtn.textContent = "Trace the beacon";
+        }
+      } else if (source.observed) {
         scoreEl.textContent = number(((source.alert || {}).edges || []).length);
         scoreLabel.textContent = "observed edges";
         hintEl.textContent = "Each stop names the edge that leaves it. Select a stop, or press the left and right arrow keys, to read the event behind that edge.";
-        if (traceBtn) traceBtn.hidden = false;
+        if (traceBtn) {
+          traceBtn.hidden = false;
+          traceBtn.textContent = "Trace the route";
+        }
       } else {
         scoreEl.textContent = "—";
         scoreLabel.textContent = "no capture yet";
@@ -971,12 +1155,18 @@
       renderRoute(source);
       renderStats(source);
       renderStep(0);
-      noteEl.innerHTML = source.observed
-        ? "Contract validated against the copied schemas. Source: " +
-          '<a href="https://github.com/Meruyert5/apsis" target="_blank" rel="noreferrer">Apsis repository</a>; data: ' +
-          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">integrations/apsis</a>.'
-        : "Nothing here is observed. The plan and acceptance checklist are in " +
+      if (isLimen(source)) {
+        noteEl.innerHTML = "Contract validated against the copied schemas. Source: " +
+          '<a href="' + esc(source.repo || "https://github.com/Meruyert5/limen") + '" target="_blank" rel="noreferrer">Limen repository</a>; data: ' +
+          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">integrations/network</a>.';
+      } else if (source.observed) {
+        noteEl.innerHTML = "Contract validated against the copied schemas. Source: " +
+          '<a href="' + esc(source.repo || "https://github.com/Meruyert5/apsis") + '" target="_blank" rel="noreferrer">Apsis repository</a>; data: ' +
+          '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">integrations/apsis</a>.';
+      } else {
+        noteEl.innerHTML = "Nothing here is observed. The plan and acceptance checklist are in " +
           '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">integrations/network</a>; the roadmap marks the project planned.';
+      }
     }
 
     sourceTabs.innerHTML = sources.map((source, index) => (
@@ -997,14 +1187,14 @@
     });
     routeEl.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      const stops = $$(".handoff-stop", routeEl);
+      const stops = $$(".handoff-stop, .signal-node, .signal-mobile-node", routeEl);
       const current = stops.indexOf(document.activeElement);
       if (current < 0) return;
       event.preventDefault();
       const next = (current + (event.key === "ArrowRight" ? 1 : -1) + stops.length) % stops.length;
       stops[next].focus();
       stopTrace();
-      renderStep(next);
+      renderStep(isLimen(sources[activeSource]) ? next % 4 : next);
     });
     if (traceBtn) {
       traceBtn.addEventListener("click", () => {
@@ -1015,12 +1205,13 @@
           return;
         }
         const route = (source.alert || {}).route || [];
+        const total = isLimen(source) ? 4 : route.length;
         if (reduce) {
-          renderStep(route.length - 1);
+          renderStep(total - 1);
           return;
         }
         let cursor = activeStep;
-        if (cursor >= route.length - 1) {
+        if (cursor >= total - 1) {
           renderStep(0);
           cursor = 0;
         }
@@ -1028,7 +1219,7 @@
         traceBtn.setAttribute("aria-pressed", "true");
         traceTimer = window.setInterval(() => {
           cursor += 1;
-          if (cursor >= route.length) {
+          if (cursor >= total) {
             stopTrace();
             return;
           }
@@ -1047,7 +1238,7 @@
   if (roadmapPanel && roadmap && (roadmap.projects || []).length) {
     const items = roadmap.projects;
     $("#roadmapKicker").textContent = roadmap.kicker || "Portfolio roadmap";
-    $("#roadmapTitle").textContent = roadmap.title || "Two complete projects, one orbit ahead.";
+    $("#roadmapTitle").textContent = roadmap.title || "Three complete projects, one shared evidence shape.";
     const positions = [{ x: 50, y: 20 }, { x: 75, y: 76 }, { x: 25, y: 76 }];
     $("#roadmapOrbit").innerHTML =
       '<span class="vinyl-shadow" aria-hidden="true"></span>' +
@@ -1092,6 +1283,7 @@
         "<h4>" + esc(project.name) + "</h4></div>" +
         '<span class="instrument-chip">' + esc(project.status) + "</span></div>" +
         '<p class="instrument-copy">' + esc(project.thesis) + "</p>" +
+        (project.scale ? '<p class="instrument-copy"><b>Scale</b> ' + esc(project.scale) + "</p>" : "") +
         '<div class="instrument-modules">' + modules + "</div>" +
         '<p class="instrument-copy"><b>Done means</b> ' + esc(project.done) + "</p>";
     };
@@ -1106,7 +1298,7 @@
       });
     });
     render(0);
-    $("#roadmapNote").innerHTML = "Build order: Apsis and Penumbra are done; network hunting is next. " +
+    $("#roadmapNote").innerHTML = "All three projects are done. " +
       '<a href="https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md" target="_blank" rel="noreferrer">Full roadmap</a>.';
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
@@ -3535,8 +3727,8 @@
     { target: "#irPanel", title: "Close the loop", body: "The timeline scrubs the observed window: drag it, or use the arrow keys. The markers light as the readout crosses them; play runs the whole close-out." },
     { target: "#reproduce .terminal", title: "Repeat the orbit", body: "Generation is seeded. Press replay build to walk the seven recorded commands and their outputs. The same commands produce the same events, the same alerts, and this same page. Swap the logsource map when you connect real telemetry." },
     { target: "#cloudPanel", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
-    { target: "#handoffPanel", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and the network lab. Apsis is delivered: trace seven observed edges, the two-permission cut, and the guardrails. Network hunting is planned until its first capture." },
-    { target: "#roadmapPanel", title: "Read the next record", body: "The A-side holds two complete projects and the next orbit. Select a track label to see its thesis, module states, and what done means. Apsis and Penumbra are complete; network hunting is next." }
+    { target: "#handoffPanel", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
+    { target: "#roadmapPanel", title: "Read the next record", body: "The A-side holds three complete projects. Select a track label to see its thesis, scale, module states, and what done means. Apsis, Penumbra, and Limen are complete." }
   ];
   const spot = $("#tourSpot");
   const tourCard = $("#tourCard");

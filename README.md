@@ -39,7 +39,7 @@ Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, 
 | 5 minutes | [`cases/case-002-multi-stage-intrusion/report.md`](cases/case-002-multi-stage-intrusion/report.md) | Follow one investigation from alert to verdict |
 | 5 minutes | [`docs/attck-coverage.md`](docs/attck-coverage.md) and [`docs/tuning.md`](docs/tuning.md) | Check coverage and the tuning record |
 | 2 minutes | [`integrations/apsis/README.md`](integrations/apsis/README.md) | Read the delivered Apsis handoff: a seven-hop route, its evidence, cut, and guardrails |
-| 1 minute | [`integrations/network/README.md`](integrations/network/README.md) | Check the network handoff plan: no capture yet, contract and acceptance criteria defined |
+| 1 minute | [`integrations/network/README.md`](integrations/network/README.md) | Read the delivered Limen network handoff: a 9.02-second beacon, 26 cited events, capture provenance, response, and the v1.1 contract |
 | 2 minutes | [`tests/`](tests) and [`ci.yml`](.github/workflows/ci.yml) | See rules treated as reviewed software |
 
 ## What this is, and what it is not
@@ -62,7 +62,7 @@ Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, 
 | Hypothesis-driven hunts with evidence and verdicts | [`hunts/`](hunts) |
 | Dry-run triage, incident grouping, and response playbooks | [`response/`](response) |
 | CloudTrail detections for the Apsis hand-off | [`cloud/`](cloud) |
-| Incoming cross-project evidence: Apsis delivered, network planned | [`integrations/`](integrations) |
+| Incoming cross-project evidence: Apsis and Limen delivered | [`integrations/`](integrations) |
 | IR close-outs with metrics, recovery, and lessons | [`cases/IR.md`](cases/IR.md) |
 | The three-project roadmap | [`docs/roadmap.md`](docs/roadmap.md) |
 | ATT&CK coverage with an explicit gap view | [`docs/attck-coverage.md`](docs/attck-coverage.md) |
@@ -323,7 +323,7 @@ Representative coverage:
 * EQL and KQL panels with syntax highlighting and one-click copy
 * Case cards with a detection chain that opens a case-file summary and links to the published investigation reports
 * A case-chain player that steps through each investigation's detections in order, with the rule, time, host, and EQL for every step
-* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, incoming Apsis and network handoff selector, and project vinyl record, each with a selector and one detail pane
+* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, incoming Apsis route and Limen signal constellation, and project vinyl record, each with a selector and one detail pane
 * Recorded players for the five-stage pipeline, the seven-command build, and the 50-rule validation sweep, each with a step control
 * A validation matrix with focusable rule tiles and a live status readout, plus a per-rule benchmark table
 * A host-lane hour axis and a severity-mix bar in the watch floor status band
@@ -433,9 +433,9 @@ recommends. See [hunts/README.md](hunts/README.md).
 
 Hunting sits in Umbra, validation in Corona, response in Instruments, and the IR
 close-outs in Eclipses. The final After chapter holds the three-project roadmap
-and the incoming handoffs: Apsis delivered with evidence, network hunting planned
-against the same contract. The roadmap is also in
-[docs/roadmap.md](docs/roadmap.md).
+and the incoming handoffs: Apsis delivered with evidence, Limen delivered with a
+network signal constellation, both against the same contract. The roadmap is also
+in [docs/roadmap.md](docs/roadmap.md).
 
 ## Response and IR
 
@@ -478,7 +478,7 @@ config/                 Elasticsearch template, Filebeat, Winlogbeat, index rout
 lab/logs/               Generated telemetry (gitignored)
 alerts/                 Detection output (gitignored)
 cases/                  Analyst case reports and dashboard metadata
-integrations/           Cross-project handoffs: Apsis delivered, network plan
+integrations/           Cross-project handoffs: Apsis and Limen delivered
 docs/                   Dashboard, design system, runbook, tuning log, ATT&CK coverage, evaluation, publishing, validation
 site/                   Generated public site (dashboard + assets + cases; gitignored)
 tests/                  pytest suite
@@ -522,9 +522,11 @@ the After chapter.
   the case study, live IAM import, the eight-view console, and the validated
   Penumbra alert/evidence handoff are done. Repository:
   <https://github.com/Meruyert5/apsis>.
-- **Network threat hunting:** planned. The capture lab, five-hunt set, five
-  detections, two reports, and the Penumbra handoff are specified; the first
-  approved capture starts it. See [`integrations/network/`](integrations/network/).
+- **Limen (network):** complete. 35 public captures, 493,620 normalized events,
+  five hunts, twelve rules, two reports, one walkthrough, a nine-view dashboard,
+  and the delivered Penumbra handoff. Repository:
+  <https://github.com/Meruyert5/limen>. See
+  [`integrations/network/`](integrations/network/).
 
 Other backlog items:
 
@@ -532,6 +534,12 @@ Other backlog items:
 - [ ] Add Kibana saved objects so detections and dashboards deploy as code
 - [ ] Wire `pipeline/detect.py` into a webhook notifier for a simulated on-call flow
 - [ ] Add a Zeek or PCAP source and a beaconing detection with jitter analysis
+
+The three projects are not ranked by raw event count. Limen's 493,620 events
+come from high-volume packet captures; Penumbra's 9,224 events are curated to
+exercise 50 rules and three cases; Apsis's 194 identities produce 144 routes.
+The scale table in [docs/roadmap.md](docs/roadmap.md#scale-is-not-one-number)
+compares the units each project actually proves.
 
 ---
 

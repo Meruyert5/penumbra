@@ -119,16 +119,17 @@ def test_payload_has_every_dashboard_field(tmp_path):
     assert len(payload["ir"]["cases"]) == 3
 
     handoff = payload["handoff"]
-    assert [source["id"] for source in handoff["sources"]] == ["apsis", "network"]
-    apsis, network = handoff["sources"]
+    assert [source["id"] for source in handoff["sources"]] == ["apsis", "limen"]
+    apsis, limen = handoff["sources"]
     assert apsis["observed"] is True
     assert len(apsis["alert"]["edges"]) == 7
     assert len(apsis["evidence"]["events"]) == 7
-    assert network["observed"] is False
-    assert network["status"] == "planned"
-    assert len(network["stages"]) == 5
-    assert all(stage["state"] == "planned" for stage in network["stages"])
-    assert not network.get("events")
+    assert limen["observed"] is True
+    assert limen["status"] == "delivered"
+    assert len(limen["alert"]["event_ids"]) == 26
+    assert len(limen["evidence"]["events"]) == 26
+    assert limen["metrics"]["observed_edges"] == 2
+    assert limen["capture"]["license"]["spdx"] == "CC-BY-4.0"
 
     assert payload["severity"] == {"critical": 1, "high": 1, "medium": 0, "low": 0}
     assert payload["meta"]["sigma_rules"] == len(compile_all())

@@ -3,10 +3,12 @@
 ## Unreleased
 
 - Made the After chapter an interactive incoming-evidence figure: source tabs for
-  Apsis and network hunting, a clickable route, the CloudTrail event behind every
-  observed edge, a trace control, the minimum cut, and the guardrails. Apsis is
-  delivered; network hunting shows a planned capture and contract, with no
-  fabricated flows.
+  Apsis and Limen, a clickable CloudTrail route, and a Limen signal constellation
+  with an animated flow edge, DNS heartbeat, capture node, cited events, and a
+  trace control. Both handoffs are delivered; neither fabricates evidence.
+- Integrated the delivered Limen handoff (`flow.suspicious`, 26 cited events,
+  capture provenance, v1.1 schemas) into `integrations/network/` and marked the
+  network project complete in the roadmap.
 - Exercised CLOUD-003 with a CloudTrail tampering scenario, so all three cloud
   detections fire; the corpus is now 9,224 events and 34 attack scenarios.
 - Added recorded players for the five-stage pipeline, the seven-command build,

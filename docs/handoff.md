@@ -31,8 +31,8 @@ but are not part of the published site.
 ## Cross-project handoff
 
 Penumbra accepts incoming evidence from both other projects through one
-contract. The dashboard's After chapter has a source selector, a route figure,
-and a detail pane that shows the event behind each step.
+contract. The dashboard's After chapter has a source selector, a route or signal
+figure, and a detail pane that shows the event behind each step.
 
 **Apsis (delivered).** Apsis delivered the observed-path case as data in
 [`integrations/apsis/`](../integrations/apsis/): a `penumbra.alert/v1` alert, its
@@ -42,12 +42,15 @@ Penumbra reads the alert and cites the evidence; it does not import Apsis code.
 Apsis is complete. Its 89 Python tests, 5 logic tests, console build, and both
 contracts pass. Source repository: <https://github.com/Meruyert5/apsis>.
 
-**Network threat hunting (planned).** No capture exists yet.
-[`integrations/network/`](../integrations/network/) holds the capture plan and
-the acceptance checklist, and `plan.json` drives the dashboard's planned tab. The
-evidence manifest is reused unchanged; the alert needs a `flow.suspicious` kind
-in a v1.1 revision before the first delivery. The dashboard shows five planned
-stages and zero observed events. It does not fabricate flows.
+**Limen (delivered).** Limen delivered the network handoff as data in
+[`integrations/network/`](../integrations/network/): a `flow.suspicious` alert,
+26 cited flow/DNS/IDS events, the capture provenance, the case, the response and
+the v1.1 schemas. The alert and evidence validate against the copied contracts;
+the Apsis v1 payloads remain valid. The finding is a 9.02-second TCP beacon with
+a supporting DNS heartbeat, 7,046 attempted contacts and zero bytes transferred.
+Source repository: <https://github.com/Meruyert5/limen>. Limen is complete: 35
+public captures, 493,620 normalized events, five hunts, twelve rules, two reports
+and one walkthrough, nine views and 184 tests.
 
 ## Rebuild and verify
 

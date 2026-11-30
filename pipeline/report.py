@@ -321,7 +321,10 @@ def build_payload(
 
     handoff_alert_path = ROOT / "integrations" / "apsis" / "alert.json"
     handoff_evidence_path = ROOT / "integrations" / "apsis" / "evidence.json"
-    handoff_plan_path = ROOT / "integrations" / "network" / "plan.json"
+    limen_source_path = ROOT / "integrations" / "network" / "source.json"
+    limen_alert_path = ROOT / "integrations" / "network" / "alert.json"
+    limen_evidence_path = ROOT / "integrations" / "network" / "evidence.json"
+    limen_capture_path = ROOT / "integrations" / "network" / "capture.json"
     handoff = None
     if handoff_alert_path.is_file() and handoff_evidence_path.is_file():
         handoff_sources = [
@@ -332,7 +335,7 @@ def build_payload(
                 "status": "delivered",
                 "statusLabel": "delivered",
                 "observed": True,
-                "repo": "",
+                "repo": "https://github.com/Meruyert5/apsis",
                 "case": "01-observed-path",
                 "thesis": "Find every route from a low-privilege AWS principal to administrator, prove which ones are real, and sever them.",
                 "contract": {
@@ -345,8 +348,13 @@ def build_payload(
                 "how": "Each stop is a principal. An edge is observed when CloudTrail shows the source principal acting on the target. Apsis sends the ordered edge ids; Penumbra resolves them against the manifest, then reads the cut and guardrails.",
             }
         ]
-        if handoff_plan_path.is_file():
-            handoff_sources.append(json.loads(handoff_plan_path.read_text(encoding="utf-8")))
+        if limen_source_path.is_file() and limen_alert_path.is_file() and limen_evidence_path.is_file():
+            limen = json.loads(limen_source_path.read_text(encoding="utf-8"))
+            limen["alert"] = json.loads(limen_alert_path.read_text(encoding="utf-8"))
+            limen["evidence"] = json.loads(limen_evidence_path.read_text(encoding="utf-8"))
+            if limen_capture_path.is_file():
+                limen["capture"] = json.loads(limen_capture_path.read_text(encoding="utf-8"))
+            handoff_sources.append(limen)
         handoff = {"sources": handoff_sources}
 
     return {

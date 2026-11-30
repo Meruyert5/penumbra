@@ -1,7 +1,7 @@
 {
   "kicker": "After / Portfolio roadmap",
-  "title": "Two complete projects, one orbit ahead.",
-  "intro": "Penumbra and Apsis are complete. The network threat-hunting lab is next. They share evidence formats and case studies, not a separate integration layer.",
+  "title": "Three complete projects, one shared evidence shape.",
+  "intro": "Penumbra, Apsis, and Limen are complete. Each owns one scale: curated detection events, identity-graph reachability, and packet-capture volume. They share evidence formats and case studies, not a separate integration layer.",
   "principles": [
     "One sentence per project. If a module does not serve that sentence, it belongs somewhere else.",
     "Every module produces evidence or a metric, not just code.",
@@ -52,7 +52,8 @@
           "detail": "Live evidence workspace with four tabs, compact validation, expandable incidents, a vinyl roadmap, guided reading, and a public Pages deployment."
         }
       ],
-      "done": "A reviewer can follow a hunt or a case from telemetry to verdict without reading the source code."
+      "done": "A reviewer can follow a hunt or a case from telemetry to verdict without reading the source code.",
+      "scale": "9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline"
     },
     {
       "id": "apsis",
@@ -107,48 +108,55 @@
           "detail": "Validated alert, evidence, case, guardrails, and schemas delivered to integrations/apsis/."
         }
       ],
-      "done": "A reviewer can see a path, the evidence that it is real, and the guardrail that closes it."
+      "done": "A reviewer can see a path, the evidence that it is real, and the guardrail that closes it.",
+      "scale": "16 accounts / 194 identities / 144 routes / 37 cut edges"
     },
     {
       "id": "network",
-      "name": "Network threat hunting",
-      "role": "Packet-to-detection evidence",
-      "status": "planned",
+      "name": "Limen",
+      "role": "Network threat hunting",
+      "status": "done",
       "thesis": "Hunt C2, DNS tunneling, and lateral movement from packet capture to a defensible detection.",
       "modules": [
         {
           "name": "Capture lab",
-          "state": "planned",
-          "detail": "Zeek and Suricata telemetry from approved public PCAPs."
+          "state": "done",
+          "detail": "35 approved public captures, Zeek 9.0.1 and Suricata 8.0.8, 493,620 normalized events."
         },
         {
           "name": "Hunt set",
-          "state": "planned",
-          "detail": "Five hypotheses: C2 beaconing, DNS tunneling, lateral movement, staging, and TLS or JA3."
+          "state": "done",
+          "detail": "Five hypotheses: C2 beaconing, DNS tunneling, lateral movement, staging/exfiltration, and TLS/JA3."
         },
         {
           "name": "Detections",
-          "state": "planned",
-          "detail": "Five network detections with ATT&CK mapping and evidence."
+          "state": "done",
+          "detail": "Twelve rules in five families, each with a benign control and ATT&CK mapping."
         },
         {
           "name": "Reports",
-          "state": "planned",
+          "state": "done",
           "detail": "Two full hunt reports and one PCAP-to-detection walkthrough."
         },
         {
           "name": "Penumbra handoff",
-          "state": "planned",
-          "detail": "One alert, one evidence manifest, one case, and the copied contracts delivered to integrations/network/."
+          "state": "done",
+          "detail": "flow.suspicious alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in integrations/network/."
+        },
+        {
+          "name": "Dashboard",
+          "state": "done",
+          "detail": "Nine views: overview, captures, survey, hunts, detections, flows, timeline, reports, handoff."
         }
       ],
-      "done": "A reviewer can replay a capture, see the hunt, and explain why the traffic is benign or malicious."
+      "done": "A reviewer can replay a capture, see the hunt, and explain why the traffic is benign or malicious.",
+      "scale": "35 captures / 493,620 normalized events / 12 rules"
     }
   ],
   "sequence": [
     "Apsis: complete. Graph, minimum cut, drift, observed paths, guardrails, case study, live import, console, and the Penumbra handoff are done.",
     "Penumbra: complete. Detection library, validation, hunting, IR casebook, triage automation, cloud pack, and the live dashboard are done.",
-    "Build the network threat-hunting lab next, starting with the capture lab and ending with the Penumbra handoff."
+    "Limen: complete. Capture lab, five hunts, twelve rules, two reports, nine-view dashboard, and the Penumbra handoff are done."
   ],
   "shared": [
     {

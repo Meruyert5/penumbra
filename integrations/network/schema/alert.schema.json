@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meruyert5.github.io/limen/schema/alert.schema.json",
+  "title": "Penumbra alert v1.1 - Limen network revision",
+  "description": "Additive revision of penumbra.alert/v1. The v1 Apsis kinds remain valid. The network kind flow.suspicious requires a capture, sensor, window, representative flow, cited event ids, technique, confidence, and a benign alternative. The account field is optional for flow findings because a packet capture has no AWS account.",
+  "type": "object",
+  "required": ["schema", "kind", "source", "generated", "severity", "evidence"],
+  "properties": {
+    "schema": { "const": "penumbra.alert/v1" },
+    "revision": { "const": "1.1" },
+    "kind": {
+      "enum": ["path.opened", "path.closed", "drift", "guardrail.missing", "flow.suspicious"]
+    },
+    "source": { "type": "string", "minLength": 1 },
+    "generated": { "type": "string", "format": "date-time" },
+    "account": { "type": ["string", "null"], "pattern": "^[0-9]{12}$" },
+    "principal": { "type": ["string", "null"] },
+    "route": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "edges": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" } },
+    "observed": { "type": "boolean" },
+    "firstSeen": { "type": ["string", "null"], "format": "date-time" },
+    "lastSeen": { "type": ["string", "null"], "format": "date-time" },
+    "cut": { "type": "array", "items": { "type": "string" } },
+    "guardrails": { "type": "array", "items": { "type": "string" } },
+    "evidence": { "type": "string", "minLength": 1 },
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "technique": { "type": "string", "minLength": 1 },
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "benign_alternative": { "type": "string", "minLength": 1 },
+    "capture": { "type": "string", "minLength": 1 },
+    "sensor": { "type": "string", "minLength": 1 },
+    "window": { "$ref": "#/$defs/window" },
+    "flow": { "$ref": "#/$defs/flow" },
+    "event_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^evt_[a-f0-9]{16}$" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "window": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["src_ip", "dst_ip", "proto"],
+      "additionalProperties": false,
+      "properties": {
+        "src_ip": { "type": "string", "minLength": 1 },
+        "src_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "dst_ip": { "type": "string", "minLength": 1 },
+        "dst_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "proto": { "type": "string", "minLength": 1 },
+        "service": { "type": "string" },
+        "bytes_out": { "type": "integer", "minimum": 0 },
+        "bytes_in": { "type": "integer", "minimum": 0 },
+        "duration": { "type": "number", "minimum": 0 },
+        "flows": { "type": "integer", "minimum": 1 },
+        "ja3": { "type": ["string", "null"] },
+        "ja3s": { "type": ["string", "null"] },
+        "sni": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "enum": ["path.opened", "path.closed", "drift", "guardrail.missing"] } },
+        "required": ["kind"]
+      },
+      "then": { "required": ["account", "route", "edges", "observed"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "flow.suspicious" } }, "required": ["kind"] },
+      "then": {
+        "required": [
+          "revision",
+          "title",
+          "summary",
+          "capture",
+          "sensor",
+          "window",
+          "flow",
+          "event_ids",
+          "technique",
+          "confidence",
+          "benign_alternative"
+        ]
+      }
+    }
+  ]
+}

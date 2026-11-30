@@ -10076,3 +10076,174 @@ body::after { display: none; }
   .path-step .path-bottom { flex-wrap: wrap; min-width: 0; }
   .path-step .path-artifact { white-space: normal; overflow-wrap: anywhere; }
 }
+/* ------------------------------------------------------ Limen signal figure */
+#handoffPanel .handoff-route.is-signal-route {
+  display: block;
+  overflow-x: auto;
+  padding: 16px;
+}
+.signal-figure { margin: 0; min-width: 680px; }
+.signal-figure svg { display: block; width: 100%; height: auto; }
+.signal-edge { fill: none; stroke-width: 2; opacity: .72; }
+.signal-edge.is-flow { stroke: var(--sun-2); stroke-dasharray: 7 8; animation: signal-flow 2.6s linear infinite; }
+.signal-edge.is-dns { stroke: var(--accent-2); stroke-dasharray: 3 7; animation: signal-flow 3.4s linear infinite reverse; }
+.signal-edge.is-capture { stroke: rgba(246,244,241,.28); stroke-dasharray: 2 6; }
+.signal-edge-label {
+  fill: var(--sun-2);
+  font: 600 8px/1 var(--mono);
+  letter-spacing: .04em;
+  text-anchor: middle;
+}
+.signal-edge-label.is-dns { fill: var(--accent-2); }
+.signal-edge-label.is-capture { fill: rgba(246,244,241,.42); }
+.signal-node { cursor: pointer; }
+.signal-node .signal-halo {
+  fill: none;
+  stroke: rgba(255,227,179,.22);
+  stroke-width: 1;
+  opacity: .5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.signal-node .signal-disc {
+  fill: #0B0A09;
+  stroke: rgba(255,227,179,.28);
+  stroke-width: 1.5;
+}
+.signal-node.is-c2 .signal-disc { stroke: var(--sun-2); }
+.signal-node.is-dns .signal-disc { stroke: var(--accent-2); }
+.signal-node.is-capture .signal-disc { stroke: rgba(246,244,241,.32); stroke-dasharray: 3 3; }
+.signal-node.is-active .signal-disc { fill: rgba(248,143,34,.16); stroke-width: 3; }
+.signal-node.is-active .signal-halo { opacity: .9; animation: signal-ping 1.6s ease-out infinite; }
+.signal-node:focus-visible { outline: none; }
+.signal-node:focus-visible .signal-disc { stroke-width: 3; }
+.signal-label {
+  fill: #F6F4F1;
+  font: 600 10px var(--mono);
+  letter-spacing: .02em;
+  text-anchor: middle;
+}
+.signal-sub {
+  fill: rgba(246,244,241,.52);
+  font: 500 7.5px var(--mono);
+  letter-spacing: .04em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+.signal-hud { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; }
+.signal-hud span {
+  color: rgba(246,244,241,.58);
+  font: 500 8px/1.2 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.signal-hud b { color: var(--sun-2); font-weight: 600; margin-right: 3px; }
+.signal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  color: rgba(246,244,241,.52);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.signal-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 5px;
+  vertical-align: 2px;
+  background: rgba(246,244,241,.32);
+}
+.signal-legend .is-flow::before { background: var(--sun-2); }
+.signal-legend .is-dns::before { background: var(--accent-2); }
+.signal-legend .is-capture::before { background: rgba(246,244,241,.32); }
+@keyframes signal-flow { to { stroke-dashoffset: -30; } }
+@keyframes signal-ping {
+  0% { opacity: .8; transform: scale(.94); }
+  80%, 100% { opacity: 0; transform: scale(1.18); }
+}
+.handoff-signal-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.handoff-signal-stats span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--muted);
+  font: 500 9px/1.2 var(--mono);
+}
+.handoff-signal-stats b { color: var(--text); }
+.handoff-hash { overflow-wrap: anywhere; }
+.handoff-contract.is-benign { border-left-color: var(--accent-2); }
+.signal-mobile { display: none; }
+.signal-events { width: 100%; border-collapse: collapse; color: var(--text-2); font: 500 9px/1.4 var(--mono); }
+.signal-events th {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 8px/1.2 var(--mono);
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.signal-events td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+.signal-events tr:last-child td { border-bottom: 0; }
+.signal-events td:nth-child(3),
+.signal-events td:nth-child(4) { color: var(--text); }
+@media (max-width: 720px) {
+  .signal-figure { min-width: 0; }
+  .signal-figure svg { display: none; }
+  .signal-mobile { display: grid; gap: 6px; }
+  .signal-mobile-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid rgba(255,227,179,.18);
+    border-radius: 2px;
+    background: rgba(255,227,179,.04);
+    color: rgba(246,244,241,.82);
+    text-align: left;
+  }
+  .signal-mobile-node b { color: #F6F4F1; font: 600 10px/1.2 var(--mono); }
+  .signal-mobile-node span {
+    color: rgba(246,244,241,.48);
+    font: 500 8px/1.2 var(--mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .signal-mobile-node.is-c2 { border-left: 2px solid var(--sun-2); }
+  .signal-mobile-node.is-dns { border-left: 2px solid var(--accent-2); }
+  .signal-mobile-node.is-capture { border-left: 2px dashed rgba(246,244,241,.32); }
+  .signal-mobile-node.is-active {
+    border-color: var(--sun-2);
+    background: rgba(248,143,34,.14);
+  }
+  .signal-mobile-node.is-active b { color: var(--sun-2); }
+  .signal-mobile-node:focus-visible { outline: 2px solid var(--sun-2); outline-offset: 2px; }
+  .signal-events { font-size: 8.5px; }
+  .signal-events th,
+  .signal-events td { padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-edge,
+  .signal-node.is-active .signal-halo { animation: none; }
+}
+.signal-all { margin-top: 8px; }
+.signal-all summary {
+  color: var(--accent);
+  cursor: pointer;
+  font: 500 9px/1.2 var(--mono);
+  letter-spacing: .04em;
+}
+.signal-all summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.signal-all .validation-table-wrap { margin-top: 8px; }
+.signal-node:focus { outline: none; }
+.signal-node:focus-visible { outline: none; }

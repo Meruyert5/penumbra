@@ -1,0 +1,44 @@
+{
+  "id": "limen",
+  "name": "Limen",
+  "role": "Network threat hunting",
+  "status": "delivered",
+  "statusLabel": "delivered",
+  "observed": true,
+  "repo": "https://github.com/Meruyert5/limen",
+  "case": "ctu6-malware-1",
+  "thesis": "Find the signal in the noise, then prove why the traffic is benign or malicious from the packet capture to a cited event.",
+  "contract": {
+    "alert": "penumbra.alert/v1",
+    "evidence": "penumbra.evidence/v1",
+    "note": "Revision 1.1 adds the flow.suspicious kind, the capture block, per-event ids, parser provenance, and retention. The Apsis v1 payloads remain valid."
+  },
+  "metrics": {
+    "observed_edges": 2,
+    "cited_events": 26,
+    "beacon_contacts": 7046,
+    "dns_queries": 7342,
+    "median_seconds": 9.02,
+    "cv": 0.221,
+    "destinations": 3
+  },
+  "stats": [
+    {
+      "value": "2",
+      "label": "observed edges"
+    },
+    {
+      "value": "26",
+      "label": "cited events"
+    },
+    {
+      "value": "7,046",
+      "label": "beacon contacts"
+    },
+    {
+      "value": "9.02s",
+      "label": "median cadence"
+    }
+  ],
+  "how": "Limen sends a one-hop flow finding. Penumbra reads the capture, the alert, and the evidence manifest; the figure shows the flow edge and the supporting DNS heartbeat, then the detail pane resolves each node to its cited events. The beacon is SYN-only, so the evidence proves repeated attempted contact, not a completed session."
+}

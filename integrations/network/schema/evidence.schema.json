@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meruyert5.github.io/limen/schema/evidence.schema.json",
+  "title": "Penumbra evidence v1.1 - Limen network revision",
+  "description": "Additive revision of penumbra.evidence/v1. A v1 manifest remains valid. A v1.1 manifest adds a capture block, per-event ids, parser and retention provenance, and event ids on every edge. Account is optional because a packet capture has no AWS account.",
+  "type": "object",
+  "required": ["schema", "window", "events", "edges"],
+  "properties": {
+    "schema": { "const": "penumbra.evidence/v1" },
+    "revision": { "const": "1.1" },
+    "account": { "type": ["string", "null"], "pattern": "^[0-9]{12}$" },
+    "capture": { "$ref": "#/$defs/capture" },
+    "window": { "$ref": "#/$defs/window" },
+    "events": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/event" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "window": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "required": ["id", "title", "source", "license", "sha256", "window", "sensor", "parser", "retention", "redistribution"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string" },
+        "url": { "type": "string" },
+        "doi": { "type": "string" },
+        "commit": { "type": "string" },
+        "retrieved": { "type": "string" },
+        "raw_file": { "type": "string" },
+        "license": {
+          "type": "object",
+          "required": ["name", "spdx", "url", "redistribution"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "spdx": { "type": "string", "minLength": 1 },
+            "url": { "type": "string", "minLength": 1 },
+            "redistribution": { "type": "boolean" },
+            "note": { "type": "string" }
+          }
+        },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "window": { "$ref": "#/$defs/window" },
+        "source_window": { "$ref": "#/$defs/window" },
+        "time_basis": { "type": "string" },
+        "offset_seconds": { "type": "number" },
+        "sensor": {
+          "type": "object",
+          "required": ["zeek", "suricata", "config_sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "zeek": { "type": "string", "minLength": 1 },
+            "suricata": { "type": "string", "minLength": 1 },
+            "config_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          }
+        },
+        "parser": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        },
+        "retention": { "type": "string", "minLength": 1 },
+        "redistribution": { "type": "boolean" },
+        "scenarios": { "type": "array", "items": { "type": "string" } },
+        "labels": { "type": "object" },
+        "techniques": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" },
+        "focus_ip": { "type": "string" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["time", "actor", "action", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^evt_[a-f0-9]{16}$" },
+        "time": { "type": "string", "format": "date-time" },
+        "actor": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "target": { "type": "string" },
+        "source": { "type": "string", "minLength": 1 },
+        "ip": { "type": "string" },
+        "kind": { "type": "string" },
+        "src_ip": { "type": "string" },
+        "src_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "dst_ip": { "type": "string" },
+        "dst_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "proto": { "type": "string" },
+        "bytes_out": { "type": "integer", "minimum": 0 },
+        "bytes_in": { "type": "integer", "minimum": 0 },
+        "duration": { "type": "number", "minimum": 0 },
+        "query": { "type": "string" },
+        "parser": { "type": "string" },
+        "retention": { "type": "string" },
+        "capture": { "type": "string" },
+        "sensor": { "type": "string" },
+        "label": { "enum": ["benign", "malicious", "background"] }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "source", "target", "technique", "observed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^e[0-9]+$" },
+        "source": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "technique": { "type": "string", "minLength": 1 },
+        "observed": { "type": "boolean" },
+        "firstSeen": { "type": ["string", "null"], "format": "date-time" },
+        "lastSeen": { "type": ["string", "null"], "format": "date-time" },
+        "count": { "type": "integer", "minimum": 0 },
+        "event_ids": { "type": "array", "items": { "type": "string", "pattern": "^evt_[a-f0-9]{16}$" } },
+        "ports": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 65535 } }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "revision": { "const": "1.1" } }, "required": ["revision"] },
+      "then": {
+        "required": ["capture"],
+        "properties": {
+          "events": { "items": { "required": ["id", "parser", "retention"] } },
+          "edges": { "items": { "required": ["event_ids"] } }
+        }
+      }
+    }
+  ]
+}

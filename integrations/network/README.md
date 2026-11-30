@@ -1,74 +1,67 @@
-# Network handoff - awaiting first capture
+# Limen -> Penumbra handoff
 
-This folder is reserved for the network threat-hunting -> Penumbra handoff. No
-capture, alert, or evidence manifest exists yet. The dashboard shows the planned
-stages and the acceptance checklist; it does not show observed events.
-
-## Why it is empty
-
-The network project is planned in the portfolio roadmap. A handoff is accepted
-only after a real, approved capture is parsed, hunted, and written into the
-contract. Until then, this folder holds the plan, not evidence. Fabricating
-flows would make the cross-project story false and would break the rule that
-every number in the dashboard traces to an event.
-
-The dashboard reads `plan.json` for the source name, stages, contract target,
-requirements, and stats. It never reads an `events` array from this folder.
-
-## Contract target
+This is the delivered network handoff. It is data, not code: one alert, the evidence behind it, the capture provenance, the human case, and the response guidance.
 
 | Field | Value |
 | --- | --- |
-| Source repository | `https://github.com/<owner>/network-threat-hunting` (link pending) |
-| Status | Planned; no capture |
-| Alert | `penumbra.alert/v1`; a `flow.suspicious` kind lands in a v1.1 revision before first delivery |
-| Evidence | `penumbra.evidence/v1` (unchanged) |
-| Case | none |
+| Source repository | `https://github.com/Meruyert5/limen` |
+| Contract | `penumbra.alert/v1` + revision `1.1`; `penumbra.evidence/v1` + revision `1.1` |
+| Finding | `flow.suspicious` — periodic TCP beacon, three destinations |
+| Verdict | Malicious, high confidence |
+| Capture | `ctu6-malware-1` — CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1) |
+| Licence | Creative Commons Attribution 4.0 International (CC-BY-4.0) |
+| SHA-256 | `ef51a29f19923e57ebb30cbe072e097c1136d940cf263a8e3ccb2deaf632f682` |
+| Window | 2026-11-02T00:00:00.000Z to 2026-11-07T22:06:44.769Z |
+| Sensors | Zeek 9.0.1, Suricata 8.0.8, ET Open |
+| Evidence events | 26 |
+| Alert event ids | 26 |
 
-The evidence manifest is already general enough for network flows: an event has
-a time, an actor, an action, a target, a source, and an IP. The alert kind set is
-specific to Apsis and must be revised before a network finding can validate
-against the same schema.
+## Artifacts
 
-## What must land
-
-| Artifact | Required content |
+| File | Purpose |
 | --- | --- |
-| `alert.json` | One `penumbra.alert/v1` finding with the revised network kind |
-| `evidence.json` | One `penumbra.evidence/v1` manifest with the flows and edge facts behind the finding |
-| `capture.json` | PCAP source, license, SHA-256, capture window, sensor, and retention note |
-| `case.md` | The narrative from capture to verdict, including what was benign and why |
-| `response.md` | Containment or blocking guidance for the traffic and the hosts that produced it |
-| `schema/` | The alert and evidence contracts copied into the folder |
+| `alert.json` | The `flow.suspicious` finding: host, three-destination beacon, route, edge, event ids, technique, confidence, benign alternative. |
+| `evidence.json` | The capture block and the cited flow, DNS heartbeat, and Suricata events, with event ids on every edge. |
+| `capture.json` | Source, licence, SHA-256, capture and source windows, sensor and parser versions, retention, redistribution. |
+| `case.md` | The narrative from capture to verdict, including what was benign and why. |
+| `response.md` | Containment, validation, eradication, guardrails, rollback, and what not to do. |
+| `schema/` | The alert, evidence, and capture contracts copied into the handoff. |
 
-## Capture rules
+## Contract revision
 
-- Approved public PCAPs only. No live customer traffic, credentials, or personal
-  data.
-- Record the source, license, SHA-256, capture window, and parser version for
-  every artifact.
-- Keep the raw PCAP out of the repository unless its license allows
-  redistribution. Commit the hash and the derived telemetry instead.
-- One event per observed edge. A route is observed only when every edge in the
-  manifest is observed.
-- No hand-written events. Every event must be produced by the parser from the
-  capture.
+The v1 Apsis kinds remain valid. This handoff adds:
 
-## Acceptance
+- `revision: "1.1"` as an optional marker. Absence means v1.0.
+- `kind: "flow.suspicious"` with `capture`, `sensor`, `window`, `flow`, `event_ids`, `technique`, `confidence`, and `benign_alternative`.
+- `account` is optional for flow findings. It is `null` here: a packet capture has no AWS account.
+- The evidence `capture` block, per-event `id`, `parser`, and `retention`, and `event_ids` on every edge.
 
-A delivery is accepted only when:
+The schema files are copies. They do not modify Apsis. The Apsis v1 alert and evidence are a regression fixture in `tests/fixtures/apsis-*.json` and validate against the v1.1 copies.
 
-1. `alert.json` and `evidence.json` validate against the copied schemas.
-2. Every stage in the finding cites an event id in the manifest.
-3. Every event has a source, a timestamp, a parser or query, and a retention
-   note.
-4. `case.md` and `response.md` exist and agree with the manifest.
-5. The dashboard shows the source as delivered and the observed counts are
-   non-zero.
+## How to consume it
+
+1. Read `alert.json`. The `route` is the observed one-hop path; `edges` cites the observed edge. The `flow` is the representative carrier.
+2. Open `evidence.json`. Every `event_ids` value in the alert exists in `events`; every edge has the event ids that observed it. The capture block carries the SHA-256 and the retention note.
+3. Use `case.md` for the human narrative and `response.md` for containment.
+4. Do not import Limen code. Do not write back to a sensor. The contract is the coupling.
+
+## Validate
+
+```powershell
+python -m limen.validate
+```
+
+The validator checks the copied schemas, every alert event id, every edge event id, the capture hash against the manifest, and the v1 Apsis regression.
 
 ## Boundary
 
-- The network lab owns capture, parsing, hunting, and the verdict.
+- Limen owns capture, parsing, hunting, detections, and the verdict.
 - Penumbra owns intake, triage, response, and casework.
-- The contract is the coupling: no connector API, no shared database, no
-  cross-repository import.
+- The connector is the evidence manifest, not a shared database, a connector API, or a cross-repository import.
+
+## Limits
+
+- One capture and one sensor vantage point. No host, EDR, proxy, or memory telemetry.
+- The PCAP clock is relative; the corpus records the rebased window and the source window.
+- The beacon is SYN-only. The capture proves repeated attempted contact, not a completed C2 session.
+- The corpus is a small labelled lab set. No production precision or recall is claimed.

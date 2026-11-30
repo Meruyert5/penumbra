@@ -1,0 +1,82 @@
+{
+  "schema": "penumbra.alert/v1",
+  "revision": "1.1",
+  "kind": "flow.suspicious",
+  "source": "limen",
+  "generated": "2026-11-28T00:00:00Z",
+  "account": null,
+  "principal": null,
+  "route": [
+    "192.168.1.115",
+    "41.108.179.197:1177"
+  ],
+  "edges": [
+    "e0"
+  ],
+  "observed": true,
+  "firstSeen": "2026-11-02T00:04:53.774Z",
+  "lastSeen": "2026-11-02T22:41:09.852Z",
+  "cut": [],
+  "guardrails": [
+    "Egress deny to 41.108.179.197, 41.108.189.58, and 41.104.122.61 on TCP/1177",
+    "DNS sinkhole for ddns.net at the resolver and endpoint",
+    "C2-001 periodic-beacon detection with a 9 s cadence and a rare public destination"
+  ],
+  "evidence": "evidence.json",
+  "severity": "high",
+  "title": "Periodic TCP beacon to 41.108.179.197:1177",
+  "summary": "192.168.1.115 opened 7,046 TCP connections to 41.108.179.197:1177 at a 9.02 s median with CV 0.221, plus 68 and 132 connections to two alternates at the same cadence. The host's IPv6 address resolved ddns.net 7,342 times with one unique name. All primary flows are SYN-only (S0, zero bytes).",
+  "technique": "T1071.001",
+  "confidence": "high",
+  "benign_alternative": "NTP, OCSP, telemetry, update checks, push notifications, and local discovery are the lookalikes. They are excluded by public-unicast destination, TCP, a non-discovery port, a 9 s cadence, and destination rarity; no benign capture produced a C2-001 finding.",
+  "capture": "ctu6-malware-1",
+  "sensor": "zeek/9.0.1+suricata/8.0.8",
+  "window": {
+    "from": "2026-11-02T00:04:53.774Z",
+    "to": "2026-11-02T22:41:09.852Z"
+  },
+  "flow": {
+    "src_ip": "192.168.1.115",
+    "src_port": 49162,
+    "dst_ip": "41.108.179.197",
+    "dst_port": 1177,
+    "proto": "tcp",
+    "service": "",
+    "bytes_out": 0,
+    "bytes_in": 0,
+    "duration": 1.5,
+    "flows": 7046,
+    "ja3": null,
+    "ja3s": null,
+    "sni": null,
+    "version": null
+  },
+  "event_ids": [
+    "evt_c5e1fbc0aef58082",
+    "evt_8efe5b681fdb8e6e",
+    "evt_562865adf01594b0",
+    "evt_0516309a9ccade09",
+    "evt_01a81de1784d8c91",
+    "evt_5456da5a5781f09e",
+    "evt_50a8bd120b0dcc5b",
+    "evt_6458f3584c04a580",
+    "evt_5b0a7ad4fe3f25d3",
+    "evt_031c0678d6f431b2",
+    "evt_0d0caaca5c4e6009",
+    "evt_4d71da521c1a9090",
+    "evt_a6ea7d2f52c90bf1",
+    "evt_bf41b478352d5d01",
+    "evt_54df00c650d30d49",
+    "evt_6e71614ed50db1eb",
+    "evt_ee1ef9641dc34b76",
+    "evt_cb52b8e92332c5d6",
+    "evt_e39530532d94642b",
+    "evt_e1fd1c7f7c523e8e",
+    "evt_7a0842864c692061",
+    "evt_ff63d443c887fa17",
+    "evt_5bd72332b3799c20",
+    "evt_eeea84c662a21e80",
+    "evt_848c67825764029e",
+    "evt_5d289fae7ea7692c"
+  ]
+}

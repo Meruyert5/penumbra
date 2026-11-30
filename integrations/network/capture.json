@@ -1,0 +1,55 @@
+{
+  "schema": "limen.capture/v1",
+  "generated": "2026-11-28T00:00:00Z",
+  "id": "ctu6-malware-1",
+  "title": "CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1)",
+  "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+  "publisher": "Stratosphere Laboratory, Czech Technical University",
+  "url": "https://zenodo.org/records/21027042",
+  "doi": "10.5281/zenodo.21027042",
+  "retrieved": "2026-11-28",
+  "raw_file": "ctu6-malware-1.pcap",
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "spdx": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "redistribution": true
+  },
+  "sha256": "ef51a29f19923e57ebb30cbe072e097c1136d940cf263a8e3ccb2deaf632f682",
+  "bytes": 15598906,
+  "window": {
+    "from": "2026-11-02T00:00:00.000Z",
+    "to": "2026-11-07T22:06:44.769Z"
+  },
+  "source_window": {
+    "from": "1970-01-01T00:00:00.000Z",
+    "to": "1970-01-06T22:06:44.769Z"
+  },
+  "time_basis": "relative-rebased",
+  "offset_seconds": 1793577600.0,
+  "sensor": {
+    "zeek": "9.0.1",
+    "suricata": "8.0.8",
+    "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+  },
+  "parser": {
+    "name": "limen-parse",
+    "version": "0.1.0"
+  },
+  "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+  "redistribution": true,
+  "scenarios": [
+    "c2-beacon",
+    "dns-heartbeat"
+  ],
+  "labels": {
+    "traffic": "malicious",
+    "role": "c2"
+  },
+  "techniques": [
+    "T1071.001",
+    "T1568.002"
+  ],
+  "notes": "7,046 TCP connections to 41.108.179.197:1177 at a 9.02 s median; 7,378 DNS queries to ddns.net. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+  "focus_ip": "fd2d:ab8c:225:0:81d3:fd3e:7f62:aec8"
+}

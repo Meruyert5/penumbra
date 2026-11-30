@@ -1,7 +1,7 @@
 # Portfolio roadmap
 
-Two complete projects, one orbit ahead. Each project owns one question. They share
-evidence formats and case studies, not a separate integration layer.
+Three complete projects, one shared evidence shape. Each project owns one scale.
+They share evidence formats and case studies, not a separate integration layer.
 
 ## Principles
 
@@ -52,18 +52,21 @@ prove which ones are real, and sever them.
 **Done means:** a reviewer can see a path, the evidence that it is real, and the
 guardrail that closes it.
 
-## Network threat hunting — packet to detection
+## Limen - network threat hunting
 
 **Thesis:** Hunt C2, DNS tunneling, and lateral movement from packet capture to a
 defensible detection.
 
+**Repository:** <https://github.com/Meruyert5/limen>
+
 | Module | State | Deliverable |
 |---|---|---|
-| Capture lab | Planned | Zeek and Suricata telemetry from approved public PCAPs |
-| Hunt set | Planned | Five hypotheses: C2 beaconing, DNS tunneling, lateral movement, staging, TLS or JA3 |
-| Detections | Planned | Five network detections with ATT&CK mapping and evidence |
-| Reports | Planned | Two full hunt reports and one PCAP-to-detection walkthrough |
-| Penumbra handoff | Planned | One alert, one evidence manifest, one case, and the copied contracts in `integrations/network/` |
+| Capture lab | Done | 35 approved public captures, Zeek 9.0.1 and Suricata 8.0.8, 493,620 normalized events |
+| Hunt set | Done | Five hypotheses: C2 beaconing, DNS tunneling, lateral movement, staging/exfiltration, TLS/JA3 |
+| Detections | Done | Twelve rules in five families, each with a benign control and ATT&CK mapping |
+| Reports | Done | Two full hunt reports and one PCAP-to-detection walkthrough |
+| Dashboard | Done | Nine views: overview, captures, survey, hunts, detections, flows, timeline, reports, handoff |
+| Penumbra handoff | Done | `flow.suspicious` alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in `integrations/network/` |
 
 **Done means:** a reviewer can replay a capture, see the hunt, and explain why the
 traffic is benign or malicious.
@@ -75,10 +78,26 @@ traffic is benign or malicious.
    done.
 2. Penumbra: complete. Detection, validation, hunting, IR, triage, the cloud
    pack, and the live dashboard are done.
-3. Build the network threat-hunting lab next, starting with the capture lab and
-   ending with the Penumbra handoff.
+3. Limen: complete. Capture lab, five hunts, twelve rules, two reports, the
+   nine-view dashboard, and the Penumbra handoff are done.
 
 The sequence is an order, not a schedule.
+
+## Scale is not one number
+
+The three projects lead with different units. They are not ranked by raw event
+count:
+
+| Project | Primary scale | Depth |
+|---|---|---|
+| Penumbra | 9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
+| Apsis | 16 accounts / 194 identities / 144 routes / 37 cut edges | 18 escalation primitives, 8-view console, CloudTrail overlay, drift |
+| Limen | 35 captures / 493,620 normalized events / 12 rules | 5 hunts, 29 findings, 9 views, capture provenance |
+
+Limen's event count is high because packet captures are high-volume. Penumbra's
+9,224 events are curated to exercise 50 rules and three cases. Apsis's scale is
+graph reachability, not event volume. Comparisons should use the unit that the
+project actually proves.
 
 ## Shared evidence
 
@@ -89,6 +108,5 @@ The sequence is an order, not a schedule.
 | Evidence manifest | Source, hash, timestamp, query, and retention note for every artifact |
 
 Apsis exports a path-opened finding in the alert schema. Penumbra can triage it.
-The network project will write its flows in the same evidence manifest and add a
-`flow.suspicious` kind in a v1.1 alert revision. That is the connector: a
-format, not a repository.
+Limen writes its flows in the same evidence manifest and adds a `flow.suspicious`
+kind in a v1.1 alert revision. That is the connector: a format, not a repository.
