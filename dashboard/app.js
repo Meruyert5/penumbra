@@ -1298,7 +1298,7 @@
       });
     });
     render(0);
-    $("#roadmapNote").innerHTML = "All three projects are done. " +
+    $("#roadmapNote").innerHTML = "All three projects are done. They lead with different scales: Penumbra's curated events, Apsis's graph reachability, and Limen's packet volume. " +
       '<a href="https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md" target="_blank" rel="noreferrer">Full roadmap</a>.';
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
