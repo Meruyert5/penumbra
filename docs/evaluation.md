@@ -11,10 +11,12 @@ Sigma source to Elasticsearch EQL/KQL, correlation, triage, and analyst reportin
 inspectable and reproducible. It is not a production detection product, a vendor
 comparison, or a source of real incident telemetry.
 
-The committed dashboard represents one deterministic run: 9,224 synthetic events
-across Windows, Linux, web, AWS CloudTrail, and network flow over 24 hours. The
-run contains 34 attack scenarios plus a benign baseline, 50 Sigma rules, 8
-correlation specs, and three case reports. About 8,280 of the events come from the
+The committed dashboard represents one deterministic combined run: 494,254
+synthetic events across Windows, Linux, web, AWS CloudTrail, and network flow
+over 24 hours. It combines a 9,224-event curated fixture with a 494,004-event
+scale baseline; the fixture and baseline overlap, so the combined count is not
+their sum. The run contains 34 attack scenarios, 50 Sigma rules, 8 correlation
+specs, and three case reports. About 8,280 of the events come from the
 benign baseline loop; raw volume is therefore not the main gap. Independent
 labels, source diversity, and real noise are.
 
@@ -22,15 +24,16 @@ labels, source diversity, and real noise are.
 
 | Corpus | Role | Why it exists |
 |---|---|---|
-| 9,224-event scenario run | Main dashboard and case corpus | Deterministic, fast, contains 34 labelled attack scenarios plus baseline |
+| 494,254-event combined run | Main dashboard and case corpus | 34 attack scenarios plus a 494,004-event scale baseline; deterministic |
+| 9,224-event curated fixture | Fast review fixture | 34 attack scenarios plus a 690-loop baseline; drives the three cases |
 | 89,704-event benign baseline | False-positive and scale test | 10× baseline; no attack scenarios; cannot replace the case corpus |
 | 494,004-event scale baseline | Ingestion and query scale test | 55x baseline; no attacks; three volume correlations expose scale noise |
 | 1,381 real multi-source events | Field-behaviour and small-sample benchmark | Windows, Linux, web, cloud, and network telemetry across 16 labelled windows |
 
-The 9,224 run is not pointless. It is the only corpus with attack scenarios,
-case narratives, and a deterministic dashboard. The 89,704 and 494,004 runs are
-better for volume and benign-noise comparison, but they have no attacks and
-cannot drive the investigations. The dashboard now shows all three separately.
+The combined run is the main corpus. The 9,224 curated fixture is the fast review
+slice. The 89,704 and 494,004 baselines are better for volume and benign-noise
+comparison, but they have no attacks and cannot drive the investigations. The
+dashboard shows the combined total and both components.
 
 ## What the current evidence proves
 
@@ -164,8 +167,8 @@ python -m pipeline.heatmap
 
 | Item | Status |
 |---|---|
-| Deterministic synthetic run | Done |
-| Benign baseline | Done, small |
+| Deterministic synthetic run | Done: 494,254 combined events |
+| Benign baseline | Done: 89,704 and 494,004 synthetic baselines |
 | Per-rule false-positive suite | Partial |
 | External real-telemetry replay | Done: 1,381 events across five indices, 16 labelled windows |
 | Larger benign baseline | Done: 89,704 synthetic events, 1 low-severity match |

@@ -1,8 +1,9 @@
 # Scale benign baseline results
 
-This is the 494,004-event scale run, separate from the 9,224-event dashboard
-corpus and the 89,704-event 10x benign baseline. It proves that the same 50
-rules and 8 correlations run at Limen-scale volume without indexing errors.
+This is the combined 494,254-event dashboard run: 494,004 scale-baseline events
+plus 250 scenario events. The 9,224-event curated fixture overlaps the baseline
+and is not additive. It proves that the same 50 rules and 8 correlations run at
+Limen-scale volume without indexing errors.
 
 ## Run
 
@@ -11,7 +12,9 @@ rules and 8 correlations run at Limen-scale volume without indexing errors.
 | Generator | `pipeline.labgen --scenario baseline --baseline-loops 38000` |
 | Base time | 2026-11-11T12:30:00Z |
 | Window | 24 hours |
-| Events | 494,004 |
+| Combined events | 494,254 |
+| Scale baseline | 494,004 |
+| Curated fixture | 9,224 (overlaps the baseline) |
 | Indices | Windows 114,001; Linux 114,003; web 114,000; cloud 76,000; network 76,000 |
 | Rules evaluated | 50 |
 | Correlations evaluated | 8 |
@@ -19,10 +22,10 @@ rules and 8 correlations run at Limen-scale volume without indexing errors.
 | Correlation alerts | 3 |
 | Rules not evaluable | 7 field-dependent Windows rules |
 | Generation | 20.3 s |
-| Ingest | 52 s |
-| Detection | 3.7 s |
+| Ingest | 74.9 s |
+| Detection | 17.0 s |
 
-The default dashboard run uses 690 baseline loops. This run uses **38,000
+The curated fixture uses 690 baseline loops. The combined run uses **38,000
 loops**, a 55x increase, and preserves the same 24-hour window.
 
 ## Result
@@ -79,7 +82,8 @@ Elasticsearch request limit.
 
 | Run | Events | Rule matches | Correlation alerts | Nature |
 |---|---:|---:|---:|---|
-| Committed dashboard run | 9,224 | 50 | 9 | Synthetic scenarios + baseline |
+| Combined dashboard run | 494,254 | 50 | 11 | Curated scenarios + 494k scale baseline |
+| Curated fixture | 9,224 | 50 | 9 | Curated scenarios + small baseline |
 | Large benign baseline | 89,704 | 1 | 0 | Synthetic benign, 10x |
 | Scale benign baseline | **494,004** | **1** | **3** | Synthetic benign, 55x |
 | Limen network corpus | 493,620 | 12 rules | 0 | Public PCAPs, five hunts |

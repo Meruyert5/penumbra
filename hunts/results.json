@@ -1,38 +1,38 @@
 {
   "summary": {
     "hunts": 4,
-    "events_reviewed": 9224,
+    "events_reviewed": 494254,
     "findings": 4,
     "confirmed": 4
   },
   "sources": [
     {
       "name": "windows.sysmon_operational",
-      "events": 2159
+      "events": 114089
     },
     {
       "name": "nginx.access",
-      "events": 2116
+      "events": 114046
     },
     {
       "name": "network.flow",
-      "events": 1419
+      "events": 76039
     },
     {
       "name": "aws.cloudtrail",
-      "events": 1385
+      "events": 76005
     },
     {
       "name": "system.auth",
-      "events": 735
+      "events": 38045
     },
     {
       "name": "system.syslog",
-      "events": 693
+      "events": 38003
     },
     {
       "name": "system.cron",
-      "events": 691
+      "events": 38001
     },
     {
       "name": "windows.security",

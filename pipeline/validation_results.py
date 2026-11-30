@@ -45,12 +45,21 @@ SOURCES = [
 SAMPLE_ROWS = [
     {
         "id": "synthetic",
-        "name": "Committed scenario run",
+        "name": "Combined dashboard run",
+        "events": 494254,
+        "matches": 50,
+        "correlations": 11,
+        "kind": "synthetic",
+        "note": "34 attack scenarios plus the 494,004-event scale baseline; drives the dashboard",
+    },
+    {
+        "id": "curated",
+        "name": "Curated fixture",
         "events": 9224,
         "matches": 50,
         "correlations": 9,
         "kind": "synthetic",
-        "note": "34 attack scenarios plus benign baseline; drives the dashboard",
+        "note": "34 attack scenarios plus a 690-loop baseline; fast review fixture",
     },
     {
         "id": "benign",

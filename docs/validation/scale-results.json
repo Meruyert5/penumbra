@@ -16,8 +16,8 @@
   "correlation_alerts": 3,
   "not_evaluable": 7,
   "generation_seconds": 20.3,
-  "ingest_seconds": 52.0,
-  "detection_seconds": 3.7,
+  "ingest_seconds": 74.9,
+  "detection_seconds": 17.0,
   "rule_findings": [
     {
       "rule": "SSH Failed Password Authentication",
@@ -54,5 +54,8 @@
       "verdict": "scale_noise"
     }
   ],
-  "limits": "Synthetic benign scale test. Not a production precision or recall measurement."
+  "limits": "Synthetic benign scale test. Not a production precision or recall measurement.",
+  "curated_events": 9224,
+  "combined_events": 494254,
+  "note": "The combined dashboard run is 494,254 events: 494,004 scale baseline plus 250 scenario events. The 9,224 curated fixture overlaps the baseline and is not additive."
 }

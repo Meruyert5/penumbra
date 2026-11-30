@@ -198,17 +198,17 @@
   $("#railGenerated").textContent = runAt ? dayHour(runAt) + "Z" : "unknown";
   $("#railWindow").textContent = (meta.window_hours || 24) + " hours";
   $("#railErrors").textContent = errors.length + " execution errors";
-  $("#coverRunLine").textContent = (DATA.scale && DATA.scale.events_indexed ? "Run 001 + 494k scale" : "Run 001") + " / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
+  $("#coverRunLine").textContent = "Combined run / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
   $("#ticketWindow").textContent = (meta.window_hours || 24) + " hour window";
-  $("#railEvents").dataset.count = String(meta.events_indexed || 0);
+  $("#railEvents").dataset.count = String((DATA.scale || {}).curated_events || 9224);
   $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);
-  $("#railTotalEvents").dataset.count = String((meta.events_indexed || 0) + ((DATA.scale || {}).events_indexed || 0));
+  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
   $("#railRules").dataset.count = String(meta.sigma_rules || 0);
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
   const timeline = (DATA.timeline || []).filter((row) => row && row.hour);
   const factLine = [
-    { value: number((meta.events_indexed || 0) + ((DATA.scale || {}).events_indexed || 0)), label: "events processed", tone: "signal" },
+    { value: number(meta.events_indexed || 0), label: "combined events", tone: "signal" },
     { value: number((DATA.alerts || []).length), label: "detections", tone: "" },
     { value: number((DATA.correlations || []).length), label: "correlations", tone: "signal" },
     { value: number(severity.critical || 0), label: "critical detections", tone: "critical" },
@@ -238,25 +238,25 @@
     const scale = DATA.scale || {};
     const scaleBand = $("#scaleBand");
     if (scaleBand && scale.events_indexed) {
-      const curated = Number(meta.events_indexed || 0);
+      const curated = Number(scale.curated_events || 9224);
       const scaled = Number(scale.events_indexed || 0);
-      const total = curated + scaled;
+      const total = Number(meta.events_indexed || 0);
       const curatedShare = total ? Math.max(1, Math.round((curated / total) * 100)) : 1;
       scaleBand.innerHTML =
-        '<div class="scale-hero"><span class="scale-kicker">Scale evidence</span><b>' + esc(number(total)) + '</b><span>events processed across both runs</span></div>' +
+        '<div class="scale-hero"><span class="scale-kicker">Combined evidence</span><b>' + esc(number(total)) + '</b><span>events in the main combined run</span></div>' +
         '<div class="scale-side">' +
           '<div class="scale-runs">' +
-            "<span><b>" + esc(number(curated)) + "</b> curated dashboard</span>" +
+            "<span><b>" + esc(number(curated)) + "</b> curated fixture</span>" +
             "<span><b>" + esc(number(scaled)) + "</b> scale baseline</span>" +
           "</div>" +
           '<div class="scale-meta">' +
-            "<span>" + esc(scale.ingest_seconds || "52") + "s ingest</span>" +
-            "<span>" + esc(scale.detection_seconds || "3.7") + "s detect</span>" +
+            "<span>" + esc(scale.ingest_seconds || "74.9") + "s ingest</span>" +
+            "<span>" + esc(scale.detection_seconds || "17") + "s detect</span>" +
             "<span>" + esc(number(scale.rule_matches || 1)) + " low-severity match</span>" +
             "<span>" + esc(number(scale.correlation_alerts || 3)) + " scale-noise correlations</span>" +
           "</div>" +
           '<div class="scale-bar" aria-hidden="true"><i style="width:' + curatedShare + '%"></i><i></i></div>' +
-          '<p class="scale-note">Synthetic benign scale run. Raw events are reproducible with the documented commands; the results are committed.</p>' +
+          '<p class="scale-note">The curated fixture and scale baseline overlap; 494,254 is the combined run, not a sum of both.</p>' +
         "</div>";
     }
 
@@ -3684,13 +3684,13 @@
   const buildStatus = $("#buildStatus");
   const buildLabels = ["labgen", "compile", "elastic", "ingest", "detect", "replay", "report"];
   const buildOutputs = [
-    "Wrote 9,224 synthetic events: windows 2,182 / linux 2,122 / web 2,116 / cloud 1,385 / network 1,419",
+    "Wrote 494,254 synthetic events: windows 114,112 / linux 114,052 / web 114,046 / cloud 76,005 / network 76,039",
     "Compiled 50 Sigma rules to EQL and KQL; coverage 45/45 priority techniques",
     "Elasticsearch 8.15.3 and Kibana 8.15.3 ready on the lab network",
-    "Indexed 9,224 events across five indices",
-    "Evaluated 50 rules; 50 detections and 9 correlation alerts",
+    "Indexed 494,254 events across five indices",
+    "Evaluated 50 rules; 50 detections and 11 correlation alerts",
     "Replayed 1,381 real events across five indices and 16 labelled windows",
-    "Built the dashboard: 50 detections, 9 correlations, 4 case reports"
+    "Built the dashboard: 50 detections, 11 correlations, 4 case reports"
   ];
   buildCommands.forEach((cmd, index) => {
     if (cmd.querySelector(".cmd-out")) return;
@@ -3741,7 +3741,7 @@
     }
     if (reduce) {
       buildCommands.forEach((cmd) => cmd.classList.add("is-done"));
-      if (buildStatus) buildStatus.textContent = "complete / 9,224 events / 50 rules";
+      if (buildStatus) buildStatus.textContent = "complete / 494,254 events / 50 rules";
       stopBuild(true);
       return;
     }
@@ -3754,7 +3754,7 @@
           cmd.classList.remove("is-active");
           cmd.classList.add("is-done");
         });
-        if (buildStatus) buildStatus.textContent = "complete / 9,224 events / 50 rules";
+        if (buildStatus) buildStatus.textContent = "complete / 494,254 events / 50 rules";
         stopBuild(true);
         return;
       }
@@ -3765,7 +3765,7 @@
 
   /* ------------------------------------------------------------------ tour */
   const steps = [
-    { target: "#cover .ticket", title: "A run you can inspect", body: "This is the output of one deterministic run: 9,224 events, a 50-rule Sigma library, and eight correlation specs. The ticket is the receipt." },
+    { target: "#cover .ticket", title: "A run you can inspect", body: "This is the output of one deterministic run: 494,254 events, a 50-rule Sigma library, and eight correlation specs. The ticket is the receipt." },
     { target: "#scopePlate", title: "Read the light curve", body: "The light curve counts matched events across the full day. Several hours carry bursts; the shadow bands between them are part of the shape. A rule that fires on everything cannot discriminate." },
     { target: "#pathStrip", title: "Follow the chain", body: "Sigma compiles to Elasticsearch EQL and KQL. Detection executes the queries, correlation adds volume logic, and triage turns matches into a queue with evidence. Press run the pipeline to step through the five recorded stages and their artifacts." },
     { target: "#responsePanel", title: "Watch the response", body: "The flow turns 50 alerts into 27 incidents and 78 recommended actions. Choose an incident to see its alerts and dry-run playbook. No EDR, cloud, or ticketing API is called." },

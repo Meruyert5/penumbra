@@ -92,7 +92,8 @@ def count_matches(
     try:
         response = requests.post(f"{url}/{','.join(index)}/_count", json=body, timeout=60)
         response.raise_for_status()
-        return int(response.json().get("count", fallback))
+        count = int(response.json().get("count", fallback))
+        return count if count > 0 else fallback
     except (requests.RequestException, ValueError):
         return fallback
 
@@ -105,13 +106,31 @@ def fetch_events(
     end: datetime | None = None,
 ) -> list[dict[str, Any]]:
     body = {
-        "size": limit,
+        "size": min(max(1, limit), 10000),
         "sort": [{"@timestamp": "asc"}],
         "query": {"range": {"@timestamp": _range(hours, end)}},
     }
-    response = requests.post(f"{url}/{','.join(index)}/_search", json=body, timeout=120)
+    response = requests.post(f"{url}/{','.join(index)}/_search?scroll=1m", json=body, timeout=120)
     response.raise_for_status()
-    return [hit["_source"] for hit in response.json().get("hits", {}).get("hits", [])]
+    payload = response.json()
+    events = [hit["_source"] for hit in payload.get("hits", {}).get("hits", [])]
+    scroll_id = payload.get("_scroll_id")
+    while scroll_id:
+        response = requests.post(
+            f"{url}/_search/scroll",
+            json={"scroll": "1m", "scroll_id": scroll_id},
+            timeout=120,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        batch = payload.get("hits", {}).get("hits", [])
+        if not batch:
+            break
+        events.extend(hit["_source"] for hit in batch)
+        scroll_id = payload.get("_scroll_id")
+    if scroll_id:
+        requests.delete(f"{url}/_search/scroll", json={"scroll_id": [scroll_id]}, timeout=30)
+    return events
 
 
 def summarize(alerts: list[dict[str, Any]], correlations: list[dict[str, Any]], hours: int) -> str:

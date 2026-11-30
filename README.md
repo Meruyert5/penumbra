@@ -12,7 +12,7 @@
 
 ![Penumbra interactive dashboard](docs/assets/dashboard-corona.png)
 
-Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, compiles 50 Sigma rules to Elasticsearch EQL and KQL, runs them against a local Elasticsearch stack, correlates the matches, and turns the result into an interactive dashboard and three analyst case reports. Every number in the dashboard traces to an event and the query that found it.
+Penumbra is a detection lab you can rerun. It generates a combined 494,254-event run — a 9,224-event curated fixture plus a 494,004-event scale baseline — compiles 50 Sigma rules to Elasticsearch EQL and KQL, runs them against a local Elasticsearch stack, correlates the matches, and turns the result into an interactive dashboard and three analyst case reports. Every number in the dashboard traces to an event and the query that found it.
 
 > **Project status: portfolio lab, not a production detection product.** The telemetry is synthetic and generated to exercise this rule set. The repository demonstrates detection-as-code, validation, triage, and reporting; it does not claim production precision or recall. The evidence boundary is documented in [Evaluation and validation](docs/evaluation.md).
 
@@ -77,11 +77,11 @@ Penumbra is a detection lab you can rerun. It generates 9,224 synthetic events, 
 | | |
 |---|---|
 | **Detections** | 50 Sigma rules and 8 correlation specs |
-| **Telemetry** | 9,224 deterministic events across Windows, Linux, web, AWS, and network flows |
-| **Scale** | 503,228 events processed across the 9,224-event curated run and the 494,004-event scale baseline |
+| **Telemetry** | 494,254 combined events: 9,224 curated fixture plus a 494,004 scale baseline |
+| **Scale** | 494,254 combined events; the curated fixture and scale baseline overlap and are not additive |
 | **Scenarios** | 34 attack scenarios plus a benign baseline, spread across a 24-hour window |
 | **Coverage** | 48 ATT&CK techniques, 13 tactics, 45 of 45 priority techniques, 0 gaps |
-| **Hunts** | 4 hypothesis-driven hunts over 9,224 events, with evidence and detection changes |
+| **Hunts** | 4 hypothesis-driven hunts over 494,254 events, with evidence and detection changes |
 | **Response** | 27 dry-run incidents, 6 playbooks, 78 recommended actions, 85% containment coverage |
 | **Correlation** | Sliding windows with optional distinct-value thresholds, for example 10 attempts across 8 accounts |
 | **Backend** | Elasticsearch 8.15.3 and Kibana 8.15.3, single node, security disabled for lab use |
@@ -130,7 +130,7 @@ The repo has two ingestion paths on purpose:
 
 `pipeline/labgen.py` is the source of the run. The committed dashboard uses seed `1337` and base time `2026-11-11T12:30:00Z`; the same commands reproduce the same event count and timestamps. Every host, user, and address is synthetic. IP addresses use RFC 5737 documentation ranges, and the repository contains no customer logs, credentials, or personal data.
 
-The current corpus is deliberately small and narrow: 9,224 events across Windows, Linux, web, AWS CloudTrail, and network flow over 24 hours. That is enough to exercise this rule set and keep CI fast. It is not enough to measure production noise tolerance, precision, or recall. See [Evaluation and validation](docs/evaluation.md) for what is measured, what is not, and how to extend the evidence with public real-telemetry datasets.
+The current corpus is deliberately synthetic, but it is no longer small: **494,254 events** across Windows, Linux, web, AWS CloudTrail, and network flow over 24 hours. That combines a 9,224-event curated fixture with a 494,004-event scale baseline; the fixture and baseline overlap, so the combined count is not their sum. See [Evaluation and validation](docs/evaluation.md) for what is measured, what is not, and how to extend the evidence with real-telemetry datasets.
 
 ---
 
@@ -173,11 +173,11 @@ Kibana is at `http://localhost:5601`. Security and TLS are disabled on purpose. 
 ### 3. Generate and index the snapshot
 
 ```powershell
-python -m pipeline.labgen --scenario all --base-time 2026-11-11T12:30:00Z
+python -m pipeline.labgen --scenario all --baseline-loops 38000 --base-time 2026-11-11T12:30:00Z
 python -m pipeline.ingest --reset
 ```
 
-The `--base-time` value matches the committed dashboard. Omit it for a run against the current clock. The event count stays at 9,224, but the timestamps move.
+The `--base-time` value matches the committed dashboard. Omit it for a run against the current clock. The combined event count stays at 494,254, but the timestamps move.
 
 ### 4. Compile and run the detections
 
@@ -398,15 +398,15 @@ Generated artifacts are committed so reviewers can read them without running any
 
 ## Evaluation and validation
 
-The current evidence is structural and behavioural, not statistical. CI proves that every rule has metadata and ATT&CK tags, compiles to EQL/KQL, stays in sync with generated artifacts, and fires on the matching lab scenario. The 9,224-event baseline keeps the correlations quiet; the 494,004-event scale baseline indexes and queries in seconds and exposes three volume correlations, which is a tuning signal rather than an incident finding. None of that is a precision or recall measurement.
+The current evidence is structural and behavioural, not statistical. CI proves that every rule has metadata and ATT&CK tags, compiles to EQL/KQL, stays in sync with generated artifacts, and fires on the matching lab scenario. The combined 494,254-event run produces 50 rule detections and 11 correlations: the 9 original scenario correlations plus 2 scale-noise correlations. The 89,704-event benign baseline and the 494,004-event scale baseline keep the volume comparison honest. None of that is a precision or recall measurement.
 
 | Evidence | Status |
 |---|---|
-| Deterministic synthetic run | Done: 9,224 events, 34 attack scenarios plus baseline |
+| Deterministic synthetic run | Done: 494,254 combined events, 34 attack scenarios plus a 494,004-event benign scale baseline |
 | Rule metadata and ATT&CK tags enforced | Done: `pipeline.lint` |
 | Compilation and artifact drift | Done: `pipeline.compile --check`, `pipeline.coverage --check` |
 | Scenario-to-detection tests | Done for the committed scenarios |
-| Benign baseline | 9,224-event run stays quiet; 494,004-event scale run exposes 3 volume correlations |
+| Benign baseline | 89,704-event and 494,004-event baselines; the combined run exposes 2 extra scale-noise correlations |
 | Real multi-source replay | Done: 1,381 events, five indices, 16 labelled windows |
 | Per-rule benchmark | Done: 6 TP, 0 FP, 1 FN; precision 1.000, recall 0.857 |
 | Production precision / recall | Not claimed |
@@ -540,9 +540,9 @@ Other backlog items:
 - [ ] Add a Zeek or PCAP source and a beaconing detection with jitter analysis
 
 The three projects are not ranked by raw event count. Limen's 493,620 events
-come from high-volume packet captures; Penumbra's 9,224 events are curated to
-exercise 50 rules and three cases, with a 494,004-event scale baseline; Apsis's
-194 identities produce 144 routes. The scale table in
+come from high-volume packet captures; Penumbra's combined run is 494,254 events
+(9,224 curated fixture + 494,004 scale baseline); Apsis's 194 identities produce
+144 routes. The scale table in
 [docs/roadmap.md](docs/roadmap.md#scale-is-not-one-number) compares the units
 each project actually proves.
 
