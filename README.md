@@ -206,7 +206,7 @@ python -m pipeline.lint
 python -m pipeline.compile
 python -m pipeline.coverage
 python -m pipeline.heatmap
-python -m pipeline.labgen --scenario all
+python -m pipeline.labgen --scenario all --baseline-loops 38000
 python -m pipeline.correlate --input lab/logs/linux.ndjson
 ```
 
@@ -218,7 +218,7 @@ python -m pipeline.correlate --input lab/logs/linux.ndjson
 
 | Command | What it does |
 |---|---|
-| `python -m pipeline.labgen --scenario all` | Writes deterministic NDJSON telemetry to `lab/logs/` |
+| `python -m pipeline.labgen --scenario all --baseline-loops 38000` | Writes deterministic NDJSON telemetry to `lab/logs/` |
 | `python -m pipeline.ingest --reset` | Deletes `lab-*` indices and indexes the NDJSON files |
 | `python -m pipeline.compile` | Compiles Sigma to EQL and KQL under `rules/compiled/` |
 | `python -m pipeline.detect --hours 24` | Runs every rule and correlation, writes `alerts/` |
@@ -377,7 +377,7 @@ The 80 tests cover rule metadata, Sigma compilation, correlation windows and dis
 3. `python -m pipeline.coverage` and `python -m pipeline.coverage --check`
 4. `python -m pipeline.heatmap`, then a `git diff --exit-code` check on the SVG
 5. `python -m pytest`
-6. `python -m pipeline.labgen --scenario all` as a smoke test
+6. `python -m pipeline.labgen --scenario all --baseline-loops 38000` as a smoke test
 
 Generated artifacts are committed so reviewers can read them without running anything. CI fails when they drift.
 
@@ -419,9 +419,9 @@ rule queries Security 5140, while the capture logged ADMIN$ access as 5145.
 Five rules had precision and recall of 1.000; the SMB rule had recall 0.000.
 That is a real small-sample benchmark, not an enterprise precision or recall
 measurement. A separate 89,704-event synthetic benign baseline produced one
-low-severity SSH match. The scale tier indexes and queries **494,004 events** in
-52 seconds / 3.7 seconds; it produces the same single low-severity match and
-three volume correlations that expose scale noise. See
+low-severity SSH match. The combined dashboard run indexes and queries
+**494,254 events** in 74.9 s / 17.0 s; it produces 50 rule detections and 11
+correlations, including two scale-noise correlations. See
 [Real-telemetry replay results](docs/validation/real-telemetry-results.md),
 [Benchmark metrics](docs/validation/benchmark.md),
 [Large benign baseline](docs/validation/large-benign-results.md), and

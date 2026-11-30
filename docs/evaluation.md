@@ -145,7 +145,7 @@ These are lab acceptance criteria, not production service-level objectives.
 ## Reproduce the current run
 
 ```powershell
-python -m pipeline.labgen --scenario all --base-time 2026-11-11T12:30:00Z
+python -m pipeline.labgen --scenario all --baseline-loops 38000 --base-time 2026-11-11T12:30:00Z
 python -m pipeline.ingest --reset
 python -m pipeline.compile
 python -m pipeline.detect --hours 24 --end 2026-11-11T12:30:00Z

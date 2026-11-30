@@ -3666,7 +3666,7 @@
     }).catch(() => toast("copy failed"));
   });
   const reproduceCommands = [
-    "python -m pipeline.labgen --scenario all --base-time 2026-11-11T12:30:00Z",
+    "python -m pipeline.labgen --scenario all --baseline-loops 38000 --base-time 2026-11-11T12:30:00Z",
     "python -m pipeline.compile",
     "docker compose up -d",
     "python -m pipeline.ingest --reset",
