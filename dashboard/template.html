@@ -134,9 +134,7 @@
             <div><dt>Generated</dt><dd id="railGenerated">loading</dd></div>
             <div><dt>Window</dt><dd id="railWindow">24 hours</dd></div>
             <div><dt>Total</dt><dd><b data-count data-count-static id="railTotalEvents">494,254</b> events</dd></div>
-            <div><dt>Baseline</dt><dd><b data-count data-count-static id="railScaleEvents">494,004</b> events</dd></div>
             <div><dt>Scenarios</dt><dd>34</dd></div>
-            <div><dt>Real</dt><dd>1,381 validation events</dd></div>
             <div><dt>Library</dt><dd><b data-count data-count-static id="railRules">50</b> Sigma rules</dd></div>
             <div><dt>Correlation</dt><dd><b data-count data-count-static id="railCorr">8</b> specs</dd></div>
             <div><dt>Seed</dt><dd>1337</dd></div>
@@ -383,10 +381,11 @@
         <p class="chapter-label">Umbra / watch floor</p>
         <h2>The queue, with the query <span class="sans-word">attached.</span></h2>
         <p class="chapter-lede">
-          Filter by severity, host, or technique. Select a detection to keep its events and
-          exact EQL beside the queue. Host lanes show where the hour landed, the
-          coincidence strip shows what single events miss, and the hunts below show
-          what the queue did not catch.
+          Each detection is one rule that fired and groups every event it matched, so
+          50 detections can carry hundreds of events. Filter by severity, host, or technique;
+          select a detection to keep its events and exact EQL beside the queue. Host lanes
+          show where the hour landed, the correlation strip shows what single events miss,
+          and the hunts below show what the queue did not catch.
         </p>
       </div>
     </header>
@@ -395,10 +394,11 @@
       <div class="wf-status">
         <span class="wf-live"><i aria-hidden="true"></i>Watch floor</span>
         <span>24h window</span>
-        <span><b id="wfEvents">494,254</b> events</span>
-        <span><b id="wfDetections">0</b> detections</span>
-        <span><b id="wfCorrelations">0</b> coincidences</span>
-        <span><b id="wfErrors">0</b> execution errors</span>
+        <span><b id="wfEvents">494,254</b> events scanned</span>
+        <span><b id="wfMatched">190</b> matched events</span>
+        <span title="One detection per rule that fired. Each detection groups every event its rule matched."><b id="wfDetections">0</b> rules fired</span>
+        <span><b id="wfCorrelations">0</b> correlations</span>
+        <span><b id="wfErrors">0</b> errors</span>
         <span class="wf-mix" id="wfMix" role="img" aria-label="Severity mix"></span>
         <span class="wf-clock" id="wfClock">window loading</span>
       </div>
@@ -769,6 +769,14 @@
       </div>
     </header>
 
+    <div class="after-workbench" id="afterWorkbench">
+      <div class="after-tabs" role="tablist" aria-label="After sections">
+        <button class="after-tab is-active" type="button" role="tab" data-after="ledger" aria-controls="after-ledger" aria-selected="true">Evidence ledger</button>
+        <button class="after-tab" type="button" role="tab" data-after="cloud" aria-controls="after-cloud" aria-selected="false">Cloud pack</button>
+        <button class="after-tab" type="button" role="tab" data-after="handoff" aria-controls="after-handoff" aria-selected="false">Incoming handoff</button>
+      </div>
+
+    <div class="after-panel" id="after-ledger" role="tabpanel" data-after-panel="ledger">
 <section class="instrument" id="roadmapPanel" aria-labelledby="roadmapTitle">
       <div class="instrument-head">
         <div>
@@ -784,7 +792,9 @@
       </div>
       <p class="instrument-note" id="roadmapNote"></p>
     </section>
+    </div>
 
+    <div class="after-panel" id="after-cloud" role="tabpanel" data-after-panel="cloud" hidden>
     <section class="instrument" id="cloudPanel" aria-labelledby="cloudTitle">
       <div class="instrument-head">
         <div>
@@ -804,7 +814,9 @@
       <div class="instrument-detail" id="cloudDetail" aria-live="polite"></div>
       <p class="instrument-note" id="cloudNote"></p>
     </section>
+    </div>
 
+    <div class="after-panel" id="after-handoff" role="tabpanel" data-after-panel="handoff" hidden>
     <section class="instrument" id="handoffPanel" aria-labelledby="handoffTitle">
       <div class="instrument-head">
         <div>
@@ -824,6 +836,8 @@
       <div class="instrument-detail" id="handoffDetail" role="tabpanel" aria-live="polite"></div>
       <p class="instrument-note" id="handoffNote"></p>
     </section>
+    </div>
+    </div>
   </section>
 
 <footer class="colophon" data-reveal>

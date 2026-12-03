@@ -10780,3 +10780,176 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
 .instrument-link:hover { text-decoration: underline; }
 .report-card .report-title { display: block; color: var(--text); font: 500 17px/1.15 var(--serif); letter-spacing: -0.01em; }
 .report-card .report-question { display: block; color: var(--text-2); font: 500 10px/1.5 var(--sans); }
+
+/* ------------------------------------------- saros interlude, both themes */
+/* Corona used a flat paper band, which read as the only plain-white section on
+   the page. Give it a warm solar-parchment gradient and a slow corona breath. */
+:root[data-theme="corona"] .interlude {
+  background:
+    radial-gradient(1100px 520px at 88% -18%, rgba(251, 185, 49, 0.42), transparent 58%),
+    radial-gradient(700px 380px at -10% 115%, rgba(249, 92, 75, 0.16), transparent 62%),
+    repeating-linear-gradient(114deg, rgba(122, 74, 18, 0.035) 0 2px, transparent 2px 11px),
+    linear-gradient(128deg, #F4E4C6 0%, #EFD3A2 46%, #E6C087 100%);
+  color: var(--ink);
+}
+:root[data-theme="corona"] .interlude::before {
+  background: repeating-linear-gradient(114deg, rgba(122, 74, 18, 0.06) 0 2px, transparent 2px 11px);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+:root[data-theme="corona"] .interlude::after {
+  border-color: rgba(234, 97, 19, 0.28);
+  box-shadow:
+    0 0 0 18px rgba(251, 185, 49, 0.1),
+    0 0 0 44px rgba(249, 92, 75, 0.05),
+    0 0 90px rgba(251, 185, 49, 0.25);
+  animation: saros-breathe 9s ease-in-out infinite;
+}
+:root[data-theme="umbra"] .interlude::after {
+  border-color: rgba(255, 161, 61, 0.22);
+  box-shadow:
+    0 0 0 18px rgba(255, 161, 61, 0.05),
+    0 0 0 44px rgba(249, 92, 75, 0.03),
+    0 0 100px rgba(255, 161, 61, 0.12);
+  animation: saros-breathe 11s ease-in-out infinite;
+}
+:root[data-theme="umbra"] .interlude-quote { color: #C9B394; }
+:root[data-theme="umbra"] .interlude-quote em { color: #F6C46A; }
+@keyframes saros-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="corona"] .interlude::after,
+  :root[data-theme="umbra"] .interlude::after { animation: none; }
+}
+
+/* ---------------------------------------------------------- after workbench */
+.after-workbench { position: relative; }
+.after-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.after-tab {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.after-tab:hover { color: var(--text); border-color: var(--accent); }
+.after-tab.is-active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.after-panel[hidden] { display: none; }
+
+/* -------------------------------------------------------- evidence ledger map */
+.ledger-map {
+  margin: 0 0 8px;
+  padding: 2px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ledger-map svg { display: block; width: 100%; height: auto; max-height: 118px; overflow: visible; }
+.ledger-orbit {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 24%, var(--line));
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ledger-drift 26s linear infinite;
+}
+.ledger-orbit.o2 { animation-duration: 19s; animation-direction: reverse; }
+.ledger-orbit.o3 { animation-duration: 13s; }
+.ledger-sun { filter: drop-shadow(0 0 10px rgba(248, 143, 34, 0.5)); }
+.ledger-node {
+  stroke: #0B0A09;
+  stroke-width: 2;
+  opacity: 0.55;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+.ledger-node.p1 { fill: var(--sun-2); color: var(--sun-2); }
+.ledger-node.p2 { fill: var(--ochre); color: var(--ochre); }
+.ledger-node.p3 { fill: var(--accent-2); color: var(--accent-2); }
+.ledger-node.is-active { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
+.orbit-name { flex: 1; }
+.orbit-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@keyframes ledger-drift {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-orbit { animation: none; }
+}
+
+/* --------------------------------------------- report dossier card details */
+#reportsPanel { position: relative; overflow: hidden; }
+#reportsPanel::before {
+  content: "";
+  position: absolute;
+  right: -130px;
+  top: -150px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--sun-2) 7%, transparent),
+    0 0 0 44px color-mix(in srgb, var(--coral) 4%, transparent),
+    0 0 100px color-mix(in srgb, var(--sun-2) 12%, transparent);
+  pointer-events: none;
+}
+.report-card { position: relative; overflow: hidden; }
+.report-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sun-2), var(--coral));
+  opacity: 0.85;
+}
+.report-card::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: -20px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+}
+.report-index { color: var(--muted); font: 500 8px/1 var(--mono); letter-spacing: 0.08em; }
+.report-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.report-foot span:first-child { color: var(--accent); }

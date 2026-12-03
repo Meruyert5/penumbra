@@ -10805,6 +10805,179 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
 .instrument-link:hover { text-decoration: underline; }
 .report-card .report-title { display: block; color: var(--text); font: 500 17px/1.15 var(--serif); letter-spacing: -0.01em; }
 .report-card .report-question { display: block; color: var(--text-2); font: 500 10px/1.5 var(--sans); }
+
+/* ------------------------------------------- saros interlude, both themes */
+/* Corona used a flat paper band, which read as the only plain-white section on
+   the page. Give it a warm solar-parchment gradient and a slow corona breath. */
+:root[data-theme="corona"] .interlude {
+  background:
+    radial-gradient(1100px 520px at 88% -18%, rgba(251, 185, 49, 0.42), transparent 58%),
+    radial-gradient(700px 380px at -10% 115%, rgba(249, 92, 75, 0.16), transparent 62%),
+    repeating-linear-gradient(114deg, rgba(122, 74, 18, 0.035) 0 2px, transparent 2px 11px),
+    linear-gradient(128deg, #F4E4C6 0%, #EFD3A2 46%, #E6C087 100%);
+  color: var(--ink);
+}
+:root[data-theme="corona"] .interlude::before {
+  background: repeating-linear-gradient(114deg, rgba(122, 74, 18, 0.06) 0 2px, transparent 2px 11px);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+:root[data-theme="corona"] .interlude::after {
+  border-color: rgba(234, 97, 19, 0.28);
+  box-shadow:
+    0 0 0 18px rgba(251, 185, 49, 0.1),
+    0 0 0 44px rgba(249, 92, 75, 0.05),
+    0 0 90px rgba(251, 185, 49, 0.25);
+  animation: saros-breathe 9s ease-in-out infinite;
+}
+:root[data-theme="umbra"] .interlude::after {
+  border-color: rgba(255, 161, 61, 0.22);
+  box-shadow:
+    0 0 0 18px rgba(255, 161, 61, 0.05),
+    0 0 0 44px rgba(249, 92, 75, 0.03),
+    0 0 100px rgba(255, 161, 61, 0.12);
+  animation: saros-breathe 11s ease-in-out infinite;
+}
+:root[data-theme="umbra"] .interlude-quote { color: #C9B394; }
+:root[data-theme="umbra"] .interlude-quote em { color: #F6C46A; }
+@keyframes saros-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="corona"] .interlude::after,
+  :root[data-theme="umbra"] .interlude::after { animation: none; }
+}
+
+/* ---------------------------------------------------------- after workbench */
+.after-workbench { position: relative; }
+.after-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.after-tab {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.after-tab:hover { color: var(--text); border-color: var(--accent); }
+.after-tab.is-active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.after-panel[hidden] { display: none; }
+
+/* -------------------------------------------------------- evidence ledger map */
+.ledger-map {
+  margin: 0 0 8px;
+  padding: 2px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ledger-map svg { display: block; width: 100%; height: auto; max-height: 118px; overflow: visible; }
+.ledger-orbit {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 24%, var(--line));
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ledger-drift 26s linear infinite;
+}
+.ledger-orbit.o2 { animation-duration: 19s; animation-direction: reverse; }
+.ledger-orbit.o3 { animation-duration: 13s; }
+.ledger-sun { filter: drop-shadow(0 0 10px rgba(248, 143, 34, 0.5)); }
+.ledger-node {
+  stroke: #0B0A09;
+  stroke-width: 2;
+  opacity: 0.55;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+.ledger-node.p1 { fill: var(--sun-2); color: var(--sun-2); }
+.ledger-node.p2 { fill: var(--ochre); color: var(--ochre); }
+.ledger-node.p3 { fill: var(--accent-2); color: var(--accent-2); }
+.ledger-node.is-active { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
+.orbit-name { flex: 1; }
+.orbit-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@keyframes ledger-drift {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-orbit { animation: none; }
+}
+
+/* --------------------------------------------- report dossier card details */
+#reportsPanel { position: relative; overflow: hidden; }
+#reportsPanel::before {
+  content: "";
+  position: absolute;
+  right: -130px;
+  top: -150px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--sun-2) 7%, transparent),
+    0 0 0 44px color-mix(in srgb, var(--coral) 4%, transparent),
+    0 0 100px color-mix(in srgb, var(--sun-2) 12%, transparent);
+  pointer-events: none;
+}
+.report-card { position: relative; overflow: hidden; }
+.report-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sun-2), var(--coral));
+  opacity: 0.85;
+}
+.report-card::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: -20px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+}
+.report-index { color: var(--muted); font: 500 8px/1 var(--mono); letter-spacing: 0.08em; }
+.report-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.report-foot span:first-child { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -10965,9 +11138,7 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
             <div><dt>Generated</dt><dd id="railGenerated">loading</dd></div>
             <div><dt>Window</dt><dd id="railWindow">24 hours</dd></div>
             <div><dt>Total</dt><dd><b data-count data-count-static id="railTotalEvents">494,254</b> events</dd></div>
-            <div><dt>Baseline</dt><dd><b data-count data-count-static id="railScaleEvents">494,004</b> events</dd></div>
             <div><dt>Scenarios</dt><dd>34</dd></div>
-            <div><dt>Real</dt><dd>1,381 validation events</dd></div>
             <div><dt>Library</dt><dd><b data-count data-count-static id="railRules">50</b> Sigma rules</dd></div>
             <div><dt>Correlation</dt><dd><b data-count data-count-static id="railCorr">8</b> specs</dd></div>
             <div><dt>Seed</dt><dd>1337</dd></div>
@@ -11214,10 +11385,11 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
         <p class="chapter-label">Umbra / watch floor</p>
         <h2>The queue, with the query <span class="sans-word">attached.</span></h2>
         <p class="chapter-lede">
-          Filter by severity, host, or technique. Select a detection to keep its events and
-          exact EQL beside the queue. Host lanes show where the hour landed, the
-          coincidence strip shows what single events miss, and the hunts below show
-          what the queue did not catch.
+          Each detection is one rule that fired and groups every event it matched, so
+          50 detections can carry hundreds of events. Filter by severity, host, or technique;
+          select a detection to keep its events and exact EQL beside the queue. Host lanes
+          show where the hour landed, the correlation strip shows what single events miss,
+          and the hunts below show what the queue did not catch.
         </p>
       </div>
     </header>
@@ -11226,10 +11398,11 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       <div class="wf-status">
         <span class="wf-live"><i aria-hidden="true"></i>Watch floor</span>
         <span>24h window</span>
-        <span><b id="wfEvents">494,254</b> events</span>
-        <span><b id="wfDetections">0</b> detections</span>
-        <span><b id="wfCorrelations">0</b> coincidences</span>
-        <span><b id="wfErrors">0</b> execution errors</span>
+        <span><b id="wfEvents">494,254</b> events scanned</span>
+        <span><b id="wfMatched">190</b> matched events</span>
+        <span title="One detection per rule that fired. Each detection groups every event its rule matched."><b id="wfDetections">0</b> rules fired</span>
+        <span><b id="wfCorrelations">0</b> correlations</span>
+        <span><b id="wfErrors">0</b> errors</span>
         <span class="wf-mix" id="wfMix" role="img" aria-label="Severity mix"></span>
         <span class="wf-clock" id="wfClock">window loading</span>
       </div>
@@ -11600,6 +11773,14 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       </div>
     </header>
 
+    <div class="after-workbench" id="afterWorkbench">
+      <div class="after-tabs" role="tablist" aria-label="After sections">
+        <button class="after-tab is-active" type="button" role="tab" data-after="ledger" aria-controls="after-ledger" aria-selected="true">Evidence ledger</button>
+        <button class="after-tab" type="button" role="tab" data-after="cloud" aria-controls="after-cloud" aria-selected="false">Cloud pack</button>
+        <button class="after-tab" type="button" role="tab" data-after="handoff" aria-controls="after-handoff" aria-selected="false">Incoming handoff</button>
+      </div>
+
+    <div class="after-panel" id="after-ledger" role="tabpanel" data-after-panel="ledger">
 <section class="instrument" id="roadmapPanel" aria-labelledby="roadmapTitle">
       <div class="instrument-head">
         <div>
@@ -11615,7 +11796,9 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       </div>
       <p class="instrument-note" id="roadmapNote"></p>
     </section>
+    </div>
 
+    <div class="after-panel" id="after-cloud" role="tabpanel" data-after-panel="cloud" hidden>
     <section class="instrument" id="cloudPanel" aria-labelledby="cloudTitle">
       <div class="instrument-head">
         <div>
@@ -11635,7 +11818,9 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       <div class="instrument-detail" id="cloudDetail" aria-live="polite"></div>
       <p class="instrument-note" id="cloudNote"></p>
     </section>
+    </div>
 
+    <div class="after-panel" id="after-handoff" role="tabpanel" data-after-panel="handoff" hidden>
     <section class="instrument" id="handoffPanel" aria-labelledby="handoffTitle">
       <div class="instrument-head">
         <div>
@@ -11655,6 +11840,8 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       <div class="instrument-detail" id="handoffDetail" role="tabpanel" aria-live="polite"></div>
       <p class="instrument-note" id="handoffNote"></p>
     </section>
+    </div>
+    </div>
   </section>
 
 <footer class="colophon" data-reveal>
@@ -11945,7 +12132,7 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   $("#railErrors").textContent = errors.length + " execution errors";
   $("#coverRunLine").textContent = "Total run / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
   $("#ticketWindow").textContent = (meta.window_hours || 24) + " hour window";
-  $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
+  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
   $("#railRules").dataset.count = String(meta.sigma_rules || 0);
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
@@ -13050,17 +13237,35 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       limen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/></svg>'
     };
     $("#roadmapOrbit").innerHTML =
-      '<div class="portfolio-spine"><span>one shared evidence shape</span><i></i></div>' +
+      '<div class="ledger-map" aria-hidden="true">' +
+        '<svg viewBox="0 0 280 128">' +
+          '<defs><radialGradient id="ledgerSun" cx="50%" cy="45%" r="60%">' +
+            '<stop offset="0" stop-color="#FFE3B3"/><stop offset=".55" stop-color="#FBB931"/>' +
+            '<stop offset="1" stop-color="#EA6113"/>' +
+          '</radialGradient></defs>' +
+          '<ellipse class="ledger-orbit o1" cx="140" cy="64" rx="112" ry="46"/>' +
+          '<ellipse class="ledger-orbit o2" cx="140" cy="64" rx="78" ry="32"/>' +
+          '<ellipse class="ledger-orbit o3" cx="140" cy="64" rx="44" ry="18"/>' +
+          '<circle class="ledger-sun" cx="140" cy="64" r="13" fill="url(#ledgerSun)"/>' +
+          '<circle class="ledger-node p1" cx="28" cy="64" r="4"/>' +
+          '<circle class="ledger-node p2" cx="252" cy="64" r="4"/>' +
+          '<circle class="ledger-node p3" cx="140" cy="18" r="4"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="portfolio-spine"><span>three proofs / one contract</span><i></i></div>' +
       items.map((project, index) => {
+        const signal = (project.proof && project.proof[0]) ? project.proof[0].value : "";
         return '<button class="orbit-node" type="button" role="tab" data-index="' + index +
           '" aria-selected="' + (index === 0 ? "true" : "false") +
-          '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span>" + esc(project.name) + "</span></button>";
+          '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span class=\"orbit-name\">" + esc(project.name) + "</span><span class=\"orbit-meta\">" + esc(signal) + "</span></button>";
       }).join("");
     const detail = $("#roadmapDetail");
     const tabs = Array.from(document.querySelectorAll("#roadmapOrbit .orbit-node"));
+    const ledgerNodes = Array.from(document.querySelectorAll("#roadmapOrbit .ledger-node"));
     const render = (index) => {
       const project = items[index];
       tabs.forEach((tab, position) => tab.setAttribute("aria-selected", String(position === index)));
+      ledgerNodes.forEach((node, position) => node.classList.toggle("is-active", position === index));
       const modules = (project.modules || []).map((module) => (
         '<span class="instrument-module"><b>' + esc(module.name) + "</b>" +
         '<span class="instrument-state is-' + esc(module.state) + '">' + esc(module.state) + "</span></span>"
@@ -13095,6 +13300,31 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
   }
+
+  /* ---------------------------------------------------------- after tabs */
+  const afterTabs = $$("[data-after]");
+  const afterPanels = $$("[data-after-panel]");
+  function setAfterTab(name) {
+    afterTabs.forEach((tab) => {
+      const active = tab.dataset.after === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    afterPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.afterPanel !== name;
+    });
+  }
+  afterTabs.forEach((tab) => {
+    tab.addEventListener("click", () => setAfterTab(tab.dataset.after));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const index = afterTabs.indexOf(tab);
+      const next = (index + (event.key === "ArrowRight" ? 1 : -1) + afterTabs.length) % afterTabs.length;
+      afterTabs[next].focus();
+      setAfterTab(afterTabs[next].dataset.after);
+    });
+  });
 
   /* ------------------------------------------------------------- scope chart */
   const chart = $("#scopeChart");
@@ -14813,6 +15043,7 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
 
   function syncFloorStatus() {
     $("#wfEvents").textContent = number(meta.events_indexed || 0);
+    $("#wfMatched").textContent = number(detections.reduce((sum, row) => sum + Number(row.count || 0), 0));
     $("#wfDetections").textContent = number(detections.length);
     $("#wfCorrelations").textContent = number(correlations.length);
     $("#wfErrors").textContent = number(errors.length);
@@ -15584,9 +15815,11 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       reportLibrary.innerHTML = visible.map((item) => (
         '<button class="report-card" type="button" data-report-id="' + esc(item.id) + '">' +
         '<span class="report-top"><span class="report-type">' + esc(item.type) + "</span>" +
-        '<span class="report-open">Read report</span></span>' +
+        '<span class="report-index">R-' + String(reportItems.indexOf(item) + 1).padStart(2, "0") + "</span></span>" +
         '<span class="report-title">' + esc(item.title) + "</span>" +
-        '<span class="report-question">' + esc(item.question) + "</span></button>"
+        '<span class="report-question">' + esc(item.question) + "</span>" +
+        '<span class="report-foot"><span>Open dossier</span><span>' +
+          ((item.body.match(/^\s*\|?[\s:|-]+\|[\s:|-]*$/gm) || []).length) + " tables</span></span></button>"
       )).join("");
       $("#reportTabs").querySelectorAll(".instrument-tab").forEach((button) => {
         button.addEventListener("click", () => {
@@ -15861,9 +16094,9 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
     { target: "#caseGrid", title: "Read the investigations", body: "Each case follows the same structure: summary, timeline, evidence, analysis, verdict, containment, and the detection improvement that came out of it." },
     { target: "#irPanel", title: "Close the loop", body: "The timeline scrubs the observed window: drag it, or use the arrow keys. The markers light as the readout crosses them; play runs the whole close-out." },
     { target: "#reproduce .terminal", title: "Repeat the orbit", body: "Generation is seeded. Press replay build to walk the seven recorded commands and their outputs. The same commands produce the same events, the same alerts, and this same page. Swap the logsource map when you connect real telemetry." },
-    { target: "#cloudPanel", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
-    { target: "#handoffPanel", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
-    { target: "#roadmapPanel", title: "Read the evidence ledger", body: "Each row is a delivered proof: its scale, test count, live site, and the artifact it sends. Select a row to read the thesis and what done means." }
+    { target: "#cloudPanel", after: "cloud", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
+    { target: "#handoffPanel", after: "handoff", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
+    { target: "#roadmapPanel", after: "ledger", title: "Read the evidence ledger", body: "Each row is a delivered proof: its scale, test count, live site, and the artifact it sends. Select a row to read the thesis and what done means." }
   ];
   const spot = $("#tourSpot");
   const tourCard = $("#tourCard");
@@ -15929,6 +16162,7 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
     if (index >= steps.length) { endTour(); return; }
     state.tour = index;
     const step = steps[index];
+    if (step.after) setAfterTab(step.after);
     $("#tourStep").textContent = String(index + 1).padStart(2, "0") + " / " + String(steps.length).padStart(2, "0");
     $("#tourTitle").textContent = step.title;
     $("#tourBody").textContent = step.body;
@@ -15998,6 +16232,9 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   let paletteReturnFocus = null;
 
   function goTo(selector) {
+    if (selector === "#cloudPanel") setAfterTab("cloud");
+    if (selector === "#handoffPanel") setAfterTab("handoff");
+    if (selector === "#roadmapPanel") setAfterTab("ledger");
     const target = $(selector);
     if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }

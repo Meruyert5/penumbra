@@ -204,7 +204,7 @@
   $("#railErrors").textContent = errors.length + " execution errors";
   $("#coverRunLine").textContent = "Total run / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
   $("#ticketWindow").textContent = (meta.window_hours || 24) + " hour window";
-  $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
+  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
   $("#railRules").dataset.count = String(meta.sigma_rules || 0);
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
@@ -1309,17 +1309,35 @@
       limen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/></svg>'
     };
     $("#roadmapOrbit").innerHTML =
-      '<div class="portfolio-spine"><span>one shared evidence shape</span><i></i></div>' +
+      '<div class="ledger-map" aria-hidden="true">' +
+        '<svg viewBox="0 0 280 128">' +
+          '<defs><radialGradient id="ledgerSun" cx="50%" cy="45%" r="60%">' +
+            '<stop offset="0" stop-color="#FFE3B3"/><stop offset=".55" stop-color="#FBB931"/>' +
+            '<stop offset="1" stop-color="#EA6113"/>' +
+          '</radialGradient></defs>' +
+          '<ellipse class="ledger-orbit o1" cx="140" cy="64" rx="112" ry="46"/>' +
+          '<ellipse class="ledger-orbit o2" cx="140" cy="64" rx="78" ry="32"/>' +
+          '<ellipse class="ledger-orbit o3" cx="140" cy="64" rx="44" ry="18"/>' +
+          '<circle class="ledger-sun" cx="140" cy="64" r="13" fill="url(#ledgerSun)"/>' +
+          '<circle class="ledger-node p1" cx="28" cy="64" r="4"/>' +
+          '<circle class="ledger-node p2" cx="252" cy="64" r="4"/>' +
+          '<circle class="ledger-node p3" cx="140" cy="18" r="4"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="portfolio-spine"><span>three proofs / one contract</span><i></i></div>' +
       items.map((project, index) => {
+        const signal = (project.proof && project.proof[0]) ? project.proof[0].value : "";
         return '<button class="orbit-node" type="button" role="tab" data-index="' + index +
           '" aria-selected="' + (index === 0 ? "true" : "false") +
-          '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span>" + esc(project.name) + "</span></button>";
+          '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span class=\"orbit-name\">" + esc(project.name) + "</span><span class=\"orbit-meta\">" + esc(signal) + "</span></button>";
       }).join("");
     const detail = $("#roadmapDetail");
     const tabs = Array.from(document.querySelectorAll("#roadmapOrbit .orbit-node"));
+    const ledgerNodes = Array.from(document.querySelectorAll("#roadmapOrbit .ledger-node"));
     const render = (index) => {
       const project = items[index];
       tabs.forEach((tab, position) => tab.setAttribute("aria-selected", String(position === index)));
+      ledgerNodes.forEach((node, position) => node.classList.toggle("is-active", position === index));
       const modules = (project.modules || []).map((module) => (
         '<span class="instrument-module"><b>' + esc(module.name) + "</b>" +
         '<span class="instrument-state is-' + esc(module.state) + '">' + esc(module.state) + "</span></span>"
@@ -1354,6 +1372,31 @@
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
   }
+
+  /* ---------------------------------------------------------- after tabs */
+  const afterTabs = $$("[data-after]");
+  const afterPanels = $$("[data-after-panel]");
+  function setAfterTab(name) {
+    afterTabs.forEach((tab) => {
+      const active = tab.dataset.after === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    afterPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.afterPanel !== name;
+    });
+  }
+  afterTabs.forEach((tab) => {
+    tab.addEventListener("click", () => setAfterTab(tab.dataset.after));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const index = afterTabs.indexOf(tab);
+      const next = (index + (event.key === "ArrowRight" ? 1 : -1) + afterTabs.length) % afterTabs.length;
+      afterTabs[next].focus();
+      setAfterTab(afterTabs[next].dataset.after);
+    });
+  });
 
   /* ------------------------------------------------------------- scope chart */
   const chart = $("#scopeChart");
@@ -3072,6 +3115,7 @@
 
   function syncFloorStatus() {
     $("#wfEvents").textContent = number(meta.events_indexed || 0);
+    $("#wfMatched").textContent = number(detections.reduce((sum, row) => sum + Number(row.count || 0), 0));
     $("#wfDetections").textContent = number(detections.length);
     $("#wfCorrelations").textContent = number(correlations.length);
     $("#wfErrors").textContent = number(errors.length);
@@ -3843,9 +3887,11 @@
       reportLibrary.innerHTML = visible.map((item) => (
         '<button class="report-card" type="button" data-report-id="' + esc(item.id) + '">' +
         '<span class="report-top"><span class="report-type">' + esc(item.type) + "</span>" +
-        '<span class="report-open">Read report</span></span>' +
+        '<span class="report-index">R-' + String(reportItems.indexOf(item) + 1).padStart(2, "0") + "</span></span>" +
         '<span class="report-title">' + esc(item.title) + "</span>" +
-        '<span class="report-question">' + esc(item.question) + "</span></button>"
+        '<span class="report-question">' + esc(item.question) + "</span>" +
+        '<span class="report-foot"><span>Open dossier</span><span>' +
+          ((item.body.match(/^\s*\|?[\s:|-]+\|[\s:|-]*$/gm) || []).length) + " tables</span></span></button>"
       )).join("");
       $("#reportTabs").querySelectorAll(".instrument-tab").forEach((button) => {
         button.addEventListener("click", () => {
@@ -4120,9 +4166,9 @@
     { target: "#caseGrid", title: "Read the investigations", body: "Each case follows the same structure: summary, timeline, evidence, analysis, verdict, containment, and the detection improvement that came out of it." },
     { target: "#irPanel", title: "Close the loop", body: "The timeline scrubs the observed window: drag it, or use the arrow keys. The markers light as the readout crosses them; play runs the whole close-out." },
     { target: "#reproduce .terminal", title: "Repeat the orbit", body: "Generation is seeded. Press replay build to walk the seven recorded commands and their outputs. The same commands produce the same events, the same alerts, and this same page. Swap the logsource map when you connect real telemetry." },
-    { target: "#cloudPanel", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
-    { target: "#handoffPanel", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
-    { target: "#roadmapPanel", title: "Read the evidence ledger", body: "Each row is a delivered proof: its scale, test count, live site, and the artifact it sends. Select a row to read the thesis and what done means." }
+    { target: "#cloudPanel", after: "cloud", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
+    { target: "#handoffPanel", after: "handoff", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
+    { target: "#roadmapPanel", after: "ledger", title: "Read the evidence ledger", body: "Each row is a delivered proof: its scale, test count, live site, and the artifact it sends. Select a row to read the thesis and what done means." }
   ];
   const spot = $("#tourSpot");
   const tourCard = $("#tourCard");
@@ -4188,6 +4234,7 @@
     if (index >= steps.length) { endTour(); return; }
     state.tour = index;
     const step = steps[index];
+    if (step.after) setAfterTab(step.after);
     $("#tourStep").textContent = String(index + 1).padStart(2, "0") + " / " + String(steps.length).padStart(2, "0");
     $("#tourTitle").textContent = step.title;
     $("#tourBody").textContent = step.body;
@@ -4257,6 +4304,9 @@
   let paletteReturnFocus = null;
 
   function goTo(selector) {
+    if (selector === "#cloudPanel") setAfterTab("cloud");
+    if (selector === "#handoffPanel") setAfterTab("handoff");
+    if (selector === "#roadmapPanel") setAfterTab("ledger");
     const target = $(selector);
     if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }

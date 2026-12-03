@@ -324,9 +324,9 @@ Representative coverage:
 * EQL and KQL panels with syntax highlighting and one-click copy
 * Case cards with a detection chain that opens a case-file summary and links to the published investigation reports
 * A case-chain player that steps through each investigation's detections in order, with the rule, time, host, and EQL for every step
-* A report shelf with 11 case, validation, hunt, cloud, IR, and handoff reports, filtered by type and read in a styled case-file reader, with the source path kept for provenance
-* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, shared Apsis/Limen handoff convergence, and a flat evidence ledger, each with a selector and one detail pane
-* A playable totality sequence, a scrubbable path of totality, a light curve that pins the peak hour, and a three-return Saros recurrence dial
+* A report shelf with 11 case, validation, hunt, cloud, IR, and handoff reports, filtered by type and read in a styled case-file dossier, with table counts and the source path kept for provenance
+* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, and a tabbed after-workbench with an orbital evidence ledger and the shared Apsis/Limen handoff, each with a selector and one detail pane
+* A playable totality sequence, a scrubbable path of totality, a light curve that pins the peak hour, and a three-return Saros recurrence dial with a warm parchment interlude
 * Recorded players for the five-stage pipeline, the seven-command build, and the 50-rule validation sweep, each with a step control
 * A validation matrix with focusable rule tiles and a live status readout, plus a per-rule benchmark table
 * A host-lane hour axis and a severity-mix bar in the watch floor status band
