@@ -1230,8 +1230,8 @@
       noteEl.innerHTML = "Both contracts validate against the copied schemas. Sources: " +
         '<a href="https://github.com/Meruyert5/apsis" target="_blank" rel="noreferrer">Apsis</a> + ' +
         '<a href="https://github.com/Meruyert5/limen" target="_blank" rel="noreferrer">Limen</a>; data: ' +
-        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">apsis</a> / ' +
-        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/limen" target="_blank" rel="noreferrer">limen</a>.';
+        '<a href="integrations/apsis/README.md">apsis</a> / ' +
+        '<a href="integrations/limen/README.md">limen</a>.';
     }
 
     sourceTabs.innerHTML = sources.map((source, index) => (
@@ -3847,6 +3847,7 @@
   }
 
   const reportLibrary = $("#reportLibrary");
+  const reportArc = $("#reportArc");
   const reportModal = $("#reportModal");
   let reportReturnFocus = null;
   function closeReport() {
@@ -3901,8 +3902,47 @@
           renderReports();
         });
       });
+      if (reportArc) {
+        reportArc.innerHTML = reportItems.map((item, index) => {
+          const active = activeReportType === "All" || item.type === activeReportType;
+          const position = index / Math.max(1, reportItems.length - 1);
+          const x = 3 + position * 94;
+          const lift = Math.sin(position * Math.PI) * 20;
+          return '<button class="arc-node' + (active ? "" : " is-dim") +
+            '" type="button" data-report-id="' + esc(item.id) + '" data-type="' + esc(item.type) +
+            '" aria-label="' + esc(item.type + ": " + item.title) +
+            '" style="--x:' + x.toFixed(2) + ';--lift:' + lift.toFixed(1) + '" title="' +
+            esc(item.type + " / " + item.title) + '"><i></i><span>' +
+            String(index + 1).padStart(2, "0") + "</span></button>";
+        }).join("");
+        reportArc.querySelectorAll(".arc-node").forEach((node) => {
+          node.addEventListener("click", () => openReport(node.dataset.reportId));
+        });
+      }
     };
     renderReports();
+    /* Every local Markdown link opens the same dossier reader. This catches the
+       case modal's full report, the IR close-out, the hunt and cloud notes, the
+       response note, and the handoff documents instead of dumping raw .md. */
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link || link.closest("#reportModal")) return;
+      const rawHref = link.getAttribute("href") || "";
+      if (!/\.md(?:[?#]|$)/.test(rawHref)) return;
+      let path = rawHref.split("#")[0].split("?")[0];
+      const github = path.match(/github\.com\/Meruyert5\/penumbra\/(?:blob|tree)\/main\/(.+)$/i);
+      if (github) path = github[1];
+      else if (/^https?:/i.test(path)) return;
+      path = path.replace(/^\.?\//, "");
+      const item = reportItems.find((entry) =>
+        entry.path === path || entry.path.endsWith("/" + path) || path.endsWith("/" + entry.path)
+      );
+      if (!item) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeCase();
+      openReport(item.id);
+    }, true);
     reportLibrary.addEventListener("click", (event) => {
       const card = event.target.closest(".report-card");
       if (card) openReport(card.dataset.reportId);

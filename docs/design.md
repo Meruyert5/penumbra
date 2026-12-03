@@ -208,7 +208,7 @@ switch is instant, the chain does not autoplay, and the scope draws once.
   dark instrument plates with light detail panes, keyboard selectors, and
   reduced-motion fallbacks. The watch floor adds filtered CSV export and a native
   focus/fullscreen mode. The totality act adds a play control, the report shelf
-  filters 11 reports by type and opens each in a styled dossier, the after-workbench
+  filters 15 reports by type and opens each in a styled dossier, the after-workbench
   folds the ledger, cloud pack and handoff into tabs, and the Saros dial steps
   three returns with a play control.
 - **Incoming handoff.** One compact two-lane figure. Apsis contributes a

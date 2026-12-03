@@ -187,6 +187,12 @@ REPORT_LIBRARY = [
         "cloud/README.md",
     ),
     (
+        "Response",
+        "Triage and response",
+        "The dry-run engine, incident grouping, playbooks, and recommended actions.",
+        "response/README.md",
+    ),
+    (
         "IR",
         "Incident-response casebook",
         "Three close-outs with containment, recovery, metrics, and lessons.",
@@ -203,6 +209,24 @@ REPORT_LIBRARY = [
         "Limen handoff",
         "The network signal, 26 cited events, and the v1.1 contract.",
         "integrations/limen/README.md",
+    ),
+    (
+        "Handoff",
+        "Limen case",
+        "The delivered Limen case file and its evidence chain.",
+        "integrations/limen/case.md",
+    ),
+    (
+        "Handoff",
+        "Limen response",
+        "The delivered Limen response, containment, and recovery note.",
+        "integrations/limen/response.md",
+    ),
+    (
+        "Portfolio",
+        "Evidence ledger",
+        "The shared scale, delivery, and handoff ledger for the portfolio.",
+        "docs/roadmap.md",
     ),
 ]
 

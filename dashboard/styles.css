@@ -10953,3 +10953,99 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   text-transform: uppercase;
 }
 .report-foot span:first-child { color: var(--accent); }
+
+/* Case-chain pills: keep the label on the vertical centre, not the baseline. */
+.cc-tab {
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 14px;
+  line-height: 1;
+}
+.cc-tab b { line-height: 1; }
+
+/* Chapter numerals are gradient-filled; a tight line box clips the top of 0/3/5. */
+.chapter-no {
+  line-height: 1.04;
+  padding-top: 0.08em;
+}
+@media (max-width: 1080px) {
+  .chapter-no { line-height: 1.04; }
+}
+
+/* On desktop the three case files should all be visible, not a clipped reel. */
+@media (min-width: 901px) {
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 2px 2px 18px;
+  }
+  .case-grid .case-card {
+    flex: none;
+    min-height: 360px;
+  }
+  .case-reel-bar { display: none; }
+}
+
+/* ------------------------------------------------------- report index arc */
+.report-arc {
+  position: relative;
+  height: 86px;
+  margin: 4px 0 10px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.report-arc::before {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 52px;
+  height: 38px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 50%;
+  opacity: 0.8;
+}
+.arc-node {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: calc(16px + var(--lift) * 1px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+}
+.arc-node i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+.arc-node span { color: var(--muted); font: 500 7px/1 var(--mono); letter-spacing: 0.04em; }
+.arc-node:hover { transform: translateX(-50%) translateY(-2px); }
+.arc-node:hover span { color: var(--text); }
+.arc-node.is-dim { opacity: 0.18; }
+.arc-node[data-type="Case"] { color: var(--accent); }
+.arc-node[data-type="Validation"] { color: var(--ochre); }
+.arc-node[data-type="Hunt"] { color: var(--sun-2); }
+.arc-node[data-type="Cloud"] { color: var(--accent-2); }
+.arc-node[data-type="Response"] { color: var(--coral); }
+.arc-node[data-type="IR"] { color: var(--signal); }
+.arc-node[data-type="Handoff"] { color: #9FB7C9; }
+.arc-node[data-type="Portfolio"] { color: var(--sun-3); }
+@media (max-width: 720px) {
+  .report-arc { display: none; }
+}

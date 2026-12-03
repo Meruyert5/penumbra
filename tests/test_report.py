@@ -119,10 +119,11 @@ def test_payload_has_every_dashboard_field(tmp_path):
     assert scale["correlations"] == 3
     assert payload["hunts"]["summary"]["hunts"] == 4
     assert payload["roadmap"]["projects"][0]["name"] == "Penumbra"
-    assert len(payload["reports"]) == 11
+    assert len(payload["reports"]) == 15
     assert payload["reports"][0]["type"] == "Case"
     assert payload["reports"][0]["body"].startswith("#")
-    assert payload["reports"][-1]["path"].startswith("integrations/limen/")
+    assert payload["reports"][-1]["path"] == "docs/roadmap.md"
+    assert payload["reports"][-2]["path"] == "integrations/limen/response.md"
     assert payload["response"]["summary"]["incidents"] >= 1
     assert payload["cloud_pack"]["summary"]["detections"] == 3
     assert len(payload["ir"]["cases"]) == 3
