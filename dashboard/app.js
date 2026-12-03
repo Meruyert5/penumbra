@@ -3926,7 +3926,7 @@
        response note, and the handoff documents instead of dumping raw .md. */
     document.addEventListener("click", (event) => {
       const link = event.target.closest("a[href]");
-      if (!link || link.closest("#reportModal")) return;
+      if (!link || link.id === "reportModalSource") return;
       const rawHref = link.getAttribute("href") || "";
       if (!/\.md(?:[?#]|$)/.test(rawHref)) return;
       let path = rawHref.split("#")[0].split("?")[0];
