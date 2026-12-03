@@ -117,9 +117,9 @@
           "detail": "Read-only AWS CLI import and saved authorization dumps; no AWS SDK and no account writes."
         },
         {
-          "name": "Fleet console",
+          "name": "Fleet workbench",
           "state": "done",
-          "detail": "Nine-view static console with 3D planet/wireframe scenes, 2D fallback, fullscreen, command palette, CSV ledger, scale view, and report reader."
+          "detail": "Eight-view static workbench with 3D planet/wireframe scenes, 2D fallback, fullscreen, command palette, CSV ledger, scale view, and a full-screen case file."
         },
         {
           "name": "Penumbra handoff",
@@ -134,7 +134,7 @@
         {
           "name": "Reports layer",
           "state": "done",
-          "detail": "In-console report argument with a viewport-bounded reader and source-linked evidence."
+          "detail": "Full-screen case-file workspace with the argument, citations, triage, timeline and case pack."
         }
       ],
       "done": "A reviewer can see a path, the evidence that it is real, and the guardrail that closes it.",

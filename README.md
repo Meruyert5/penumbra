@@ -98,7 +98,7 @@ count.
 | Project | Primary scale | Depth |
 | --- | --- | --- |
 | **Penumbra** | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
-| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view workbench, CloudTrail overlay, drift, 118 + 19 tests |
+| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, eight-view workbench, full-screen case file, 118 + 19 tests |
 | [Limen](https://meruyert5.github.io/limen/) | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 ---
@@ -537,7 +537,7 @@ the After chapter.
 - **Penumbra:** complete. Detection library, validation, hunting, IR casebook,
   triage automation, the cloud detection pack, and the live workbench are done.
 - **Apsis:** complete. Graph, minimum cut, drift, observed paths, guardrails,
-  the case study, live IAM import, the nine-view workbench, and the validated
+  the case study, live IAM import, the eight-view workbench, and the validated
   Penumbra alert/evidence handoff are done. Repository:
   <https://github.com/Meruyert5/apsis>.
 - **Limen:** complete. 35 public captures, 493,620 normalized events,

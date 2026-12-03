@@ -51,7 +51,7 @@ the Apsis v1 payloads remain valid. The finding is a 9.02-second TCP beacon with
 a supporting DNS heartbeat, 7,046 attempted contacts and zero bytes transferred.
 Source repository: <https://github.com/Meruyert5/limen>. Limen is complete: 35
 public captures, 493,620 normalized events, five hunts, twelve rules, two reports
-and one walkthrough, nine views and 184 tests.
+and one walkthrough, nine views and 188 tests.
 
 ## Rebuild and verify
 
