@@ -209,11 +209,13 @@
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
   const timeline = (DATA.timeline || []).filter((row) => row && row.hour);
+  const matchedEvents = (DATA.alerts || []).reduce((sum, row) => sum + Number(row.count || 0), 0);
   const factLine = [
-    { value: number(meta.events_indexed || 0), label: "total events", tone: "signal" },
-    { value: number((DATA.alerts || []).length), label: "detections", tone: "" },
+    { value: number(meta.events_indexed || 0), label: "events scanned", tone: "signal" },
+    { value: number(matchedEvents), label: "matched events", tone: "" },
+    { value: number((DATA.alerts || []).length), label: "rules fired", tone: "" },
     { value: number((DATA.correlations || []).length), label: "correlations", tone: "signal" },
-    { value: number(severity.critical || 0), label: "critical detections", tone: "critical" },
+    { value: number(severity.critical || 0), label: "critical rules", tone: "critical" },
     { value: number(timeline.length), label: "hourly buckets", tone: "" },
     { value: number(errors.length), label: "execution errors", tone: "" }
   ];
@@ -2149,7 +2151,7 @@
       });
       const taLabels = {
         "#taEventsLabel": taPeak.total === 1 ? "event" : "events",
-        "#taDetectionsLabel": taActive.detections === 1 ? "detection" : "detections",
+        "#taDetectionsLabel": taActive.detections === 1 ? "rule hit" : "rule hits",
         "#taCorrelationsLabel": taActive.correlations === 1 ? "correlation" : "correlations",
         "#taCriticalLabel": "critical"
       };
