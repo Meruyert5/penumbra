@@ -21,7 +21,7 @@ account.
 | Permanent target | `https://penumbra.is-a.dev` (domain still available; registration pending) |
 | Tests | 80 passing |
 | Apsis | Complete |
-| Dashboard corpus | 494,254 combined events: 9,224 curated fixture + 494,004 scale baseline |
+| Dashboard corpus | 494,254 total events: 9,224 curated fixture + 494,004 scale baseline |
 | Real validation | 1,381 events across five indices and 16 labelled windows; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline; 494,004-event scale baseline |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 

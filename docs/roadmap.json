@@ -53,7 +53,7 @@
         }
       ],
       "done": "A reviewer can follow a hunt or a case from telemetry to verdict without reading the source code.",
-      "scale": "494,254 combined events (9,224 curated fixture + 494,004 scale baseline); 1,381 real validation events"
+      "scale": "494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events"
     },
     {
       "id": "apsis",

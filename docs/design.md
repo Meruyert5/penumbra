@@ -204,10 +204,11 @@ switch is instant, the chain does not autoplay, and the scope draws once.
   paper receipt with a barcode and a verified stamp.
 - **New figures.** Response flow, hunting radar, validation matrix and benchmark,
   IR timeline, cloud hand-off, incoming handoff convergence (Apsis route and
-  Limen signal), and the flat portfolio dial use
+  Limen signal), the report shelf, and the portfolio ledger use
   dark instrument plates with light detail panes, keyboard selectors, and
   reduced-motion fallbacks. The watch floor adds filtered CSV export and a native
-  focus/fullscreen mode.
+  focus/fullscreen mode. The totality act adds a play control, and the report
+  shelf filters 11 reports by type.
 - **Incoming handoff.** One compact two-lane figure. Apsis contributes a
   seven-edge identity trace with a cut marker; Limen contributes a network signal
   with a DNS heartbeat and capture. Both converge on a shared intake gate with

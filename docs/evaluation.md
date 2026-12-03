@@ -11,7 +11,7 @@ Sigma source to Elasticsearch EQL/KQL, correlation, triage, and analyst reportin
 inspectable and reproducible. It is not a production detection product, a vendor
 comparison, or a source of real incident telemetry.
 
-The committed dashboard represents one deterministic combined run: 494,254
+The committed dashboard represents one deterministic total run: 494,254
 synthetic events across Windows, Linux, web, AWS CloudTrail, and network flow
 over 24 hours. It combines a 9,224-event curated fixture with a 494,004-event
 scale baseline; the fixture and baseline overlap, so the combined count is not
@@ -24,16 +24,16 @@ labels, source diversity, and real noise are.
 
 | Corpus | Role | Why it exists |
 |---|---|---|
-| 494,254-event combined run | Main dashboard and case corpus | 34 attack scenarios plus a 494,004-event scale baseline; deterministic |
+| 494,254-event total run | Main dashboard and case corpus | 34 attack scenarios plus a 494,004-event scale baseline; deterministic |
 | 9,224-event curated fixture | Fast review fixture | 34 attack scenarios plus a 690-loop baseline; drives the three cases |
 | 89,704-event benign baseline | False-positive and scale test | 10× baseline; no attack scenarios; cannot replace the case corpus |
 | 494,004-event scale baseline | Ingestion and query scale test | 55x baseline; no attacks; three volume correlations expose scale noise |
 | 1,381 real multi-source events | Field-behaviour and small-sample benchmark | Windows, Linux, web, cloud, and network telemetry across 16 labelled windows |
 
-The combined run is the main corpus. The 9,224 curated fixture is the fast review
+The total run is the main corpus. The 9,224 curated fixture is the fast review
 slice. The 89,704 and 494,004 baselines are better for volume and benign-noise
 comparison, but they have no attacks and cannot drive the investigations. The
-dashboard shows the combined total and both components.
+dashboard shows the total and both components.
 
 ## What the current evidence proves
 
@@ -108,7 +108,7 @@ teams and research groups and include labelled attack activity or benign data.
 | [Elastic detection rules](https://github.com/elastic/detection-rules) | Production rule and test conventions | Compare rule structure, test expectations, and field assumptions |
 | [Splunk Attack Range](https://github.com/splunk/attack_range) | Instrumented lab orchestration | Use as an alternative to the synthetic path when a full VM range is available |
 
-The combined real-data step is complete: 1,381 events from Windows Security,
+The real-data step is complete: 1,381 events from Windows Security,
 Sysmon, service/Kerberos/SMB XML, Linux auditd and auth, nginx, AWS CloudTrail,
 and Zeek were replayed into five indices. Sixteen reviewed windows produced 6
 sample-level true positives, 0 false positives, and 1 false negative. The SMB
@@ -167,7 +167,7 @@ python -m pipeline.heatmap
 
 | Item | Status |
 |---|---|
-| Deterministic synthetic run | Done: 494,254 combined events |
+| Deterministic synthetic run | Done: 494,254 total events |
 | Benign baseline | Done: 89,704 and 494,004 synthetic baselines |
 | Per-rule false-positive suite | Partial |
 | External real-telemetry replay | Done: 1,381 events across five indices, 16 labelled windows |

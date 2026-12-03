@@ -62,7 +62,7 @@ The generated events and result files are gitignored.
 
 | Run | Events | Rule matches | Correlation alerts | Nature |
 |---|---:|---:|---:|---|
-| Combined dashboard run | 494,254 | 50 | 11 | Curated scenarios + 494k scale baseline |
+| Total dashboard run | 494,254 | 50 | 11 | Curated scenarios + 494k scale baseline |
 | Curated fixture | 9,224 | 50 | 9 | Curated scenarios + small baseline |
 | Large benign baseline | 89,704 | 1 | 0 | Synthetic benign only |
 | Scale benign baseline | 494,004 | 1 | 3 | Synthetic benign only, 55x |

@@ -45,7 +45,7 @@ SOURCES = [
 SAMPLE_ROWS = [
     {
         "id": "synthetic",
-        "name": "Combined dashboard run",
+        "name": "Total dashboard run",
         "events": 494254,
         "matches": 50,
         "correlations": 11,

@@ -132,9 +132,9 @@
           <dl class="ticket-rows">
             <div><dt>Generated</dt><dd id="railGenerated">loading</dd></div>
             <div><dt>Window</dt><dd id="railWindow">24 hours</dd></div>
-            <div><dt>Combined</dt><dd><b data-count id="railTotalEvents">0</b> events</dd></div>
-            <div><dt>Curated</dt><dd><b data-count id="railEvents">0</b> events</dd></div>
-            <div><dt>Scale run</dt><dd><b data-count id="railScaleEvents">0</b> events</dd></div>
+            <div><dt>Total</dt><dd><b data-count id="railTotalEvents">0</b> events</dd></div>
+            <div><dt>Baseline</dt><dd><b data-count id="railScaleEvents">0</b> events</dd></div>
+            <div><dt>Scenarios</dt><dd>34</dd></div>
             <div><dt>Library</dt><dd><b data-count id="railRules">0</b> Sigma rules</dd></div>
             <div><dt>Correlation</dt><dd><b data-count id="railCorr">0</b> specs</dd></div>
             <div><dt>Seed</dt><dd>1337</dd></div>
@@ -235,7 +235,7 @@
           <span><b id="taCorrelations">--</b><span class="lbl" id="taCorrelationsLabel">correlations</span></span>
           <span><b id="taCritical">--</b><span class="lbl" id="taCriticalLabel">critical</span></span>
         </div>
-        <button class="ta-open" id="taOpen" type="button">Open the peak hour</button>
+        <div class="ta-actions"><button class="ta-open" id="taOpen" type="button">Open the peak hour</button><button class="mini" id="taPlay" type="button">Play the totality</button></div>
       </div>
       <div class="ta-progress" aria-hidden="true"><i id="taProgress"></i></div>
       <p class="ta-hint" id="taHint">Scroll to move the moon</p>
@@ -518,7 +518,7 @@
       <div class="validation-head">
         <p class="validation-kicker">Fig. 4 / Validation</p>
         <h3 id="validationTitle">What the rules did on real and benign data.</h3>
-        <p class="validation-lede">A separate replay, not the dashboard run. The dashboard combined run is 494,254 events: a 9,224-event curated fixture plus a 494,004-event scale baseline. The validation set adds 1,381 real events across five indices and 16 labelled windows.</p>
+        <p class="validation-lede">A separate replay, not the dashboard run. The dashboard total run is 494,254 events: 494,004 baseline events plus 250 scenario events. The validation set adds 1,381 real events across five indices and 16 labelled windows.</p>
         <div class="validation-replay-row">
           <span class="validation-replay-status" id="validationReplayStatus">50 rules / 16 labelled windows</span>
           <button class="mini" id="validationReplay" type="button">replay the scan</button>
@@ -624,10 +624,24 @@
     </div>
     <div class="case-grid" id="caseGrid" data-reveal></div>
 
+    <section class="instrument" id="reportsPanel" aria-labelledby="reportsTitle">
+      <div class="instrument-head">
+        <div>
+          <p class="chapter-label">Fig. 5 / Reports</p>
+          <h3 id="reportsTitle">The long-form evidence.</h3>
+          <p class="instrument-lede">Every case, hunt, validation, cloud, IR, and handoff report in one shelf. Select a type, then open the argument.</p>
+        </div>
+        <div class="instrument-score"><b id="reportCount">9</b><span>reports</span></div>
+      </div>
+      <div class="instrument-tabs" id="reportTabs" role="tablist" aria-label="Report type"></div>
+      <div class="report-library" id="reportLibrary"></div>
+      <p class="instrument-note" id="reportsNote"></p>
+    </section>
+
     <section class="instrument" id="irPanel" aria-labelledby="irTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label">Fig. 5 / Casebook</p>
+          <p class="chapter-label">Fig. 6 / Casebook</p>
           <h3 id="irTitle">Close the loop.</h3>
           <p class="instrument-lede">What was contained, recovered, and learned, with the observed window and open questions.</p>
         </div>

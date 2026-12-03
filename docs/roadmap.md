@@ -90,12 +90,12 @@ count:
 
 | Project | Primary scale | Depth |
 |---|---|---|
-| Penumbra | 494,254 combined events (9,224 curated fixture + 494,004 scale baseline); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
+| Penumbra | 494,254 total events (9,224 curated fixture + 494,004 scale baseline); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
 | Apsis | 16 accounts / 194 identities / 144 routes / 37 cut edges | 18 escalation primitives, 8-view console, CloudTrail overlay, drift |
 | Limen | 35 captures / 493,620 normalized events / 12 rules | 5 hunts, 29 findings, 9 views, capture provenance |
 
 Limen's event count is high because packet captures are high-volume. Penumbra's
-combined run is 494,254 events: a 9,224 curated fixture plus a 494,004 scale
+total run is 494,254 events: a 9,224 curated fixture plus a 494,004 scale
 baseline. Apsis's scale is graph reachability, not event volume. Comparisons
 should use the unit that the project actually proves.
 

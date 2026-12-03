@@ -198,17 +198,15 @@
   $("#railGenerated").textContent = runAt ? dayHour(runAt) + "Z" : "unknown";
   $("#railWindow").textContent = (meta.window_hours || 24) + " hours";
   $("#railErrors").textContent = errors.length + " execution errors";
-  $("#coverRunLine").textContent = "Combined run / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
+  $("#coverRunLine").textContent = "Total run / " + (meta.window_end ? meta.window_end.slice(0, 10) : "dated run");
   $("#ticketWindow").textContent = (meta.window_hours || 24) + " hour window";
-  $("#railEvents").dataset.count = String((DATA.scale || {}).curated_events || 9224);
-  $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);
-  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
+  $("#railScaleEvents").dataset.count = String((DATA.scale || {}).events_indexed || 0);  $("#railTotalEvents").dataset.count = String(meta.events_indexed || 0);
   $("#railRules").dataset.count = String(meta.sigma_rules || 0);
   $("#railCorr").dataset.count = String(meta.correlation_specs || 0);
 
   const timeline = (DATA.timeline || []).filter((row) => row && row.hour);
   const factLine = [
-    { value: number(meta.events_indexed || 0), label: "combined events", tone: "signal" },
+    { value: number(meta.events_indexed || 0), label: "total events", tone: "signal" },
     { value: number((DATA.alerts || []).length), label: "detections", tone: "" },
     { value: number((DATA.correlations || []).length), label: "correlations", tone: "signal" },
     { value: number(severity.critical || 0), label: "critical detections", tone: "critical" },
@@ -238,16 +236,16 @@
     const scale = DATA.scale || {};
     const scaleBand = $("#scaleBand");
     if (scaleBand && scale.events_indexed) {
-      const curated = Number(scale.curated_events || 9224);
       const scaled = Number(scale.events_indexed || 0);
       const total = Number(meta.events_indexed || 0);
-      const curatedShare = total ? Math.max(1, Math.round((curated / total) * 100)) : 1;
+      const scenario = Math.max(0, total - scaled);
+      const scenarioShare = total ? Math.max(1, Math.round((scenario / total) * 100)) : 1;
       scaleBand.innerHTML =
-        '<div class="scale-hero"><span class="scale-kicker">Combined evidence</span><b>' + esc(number(total)) + '</b><span>events in the main combined run</span></div>' +
+        '<div class="scale-hero"><span class="scale-kicker">Total evidence</span><b>' + esc(number(total)) + '</b><span>events in the main run</span></div>' +
         '<div class="scale-side">' +
           '<div class="scale-runs">' +
-            "<span><b>" + esc(number(curated)) + "</b> curated fixture</span>" +
-            "<span><b>" + esc(number(scaled)) + "</b> scale baseline</span>" +
+            "<span><b>" + esc(number(scaled)) + "</b> baseline</span>" +
+            "<span><b>" + esc(number(scenario)) + "</b> scenario events</span>" +
           "</div>" +
           '<div class="scale-meta">' +
             "<span>" + esc(scale.ingest_seconds || "74.9") + "s ingest</span>" +
@@ -255,8 +253,8 @@
             "<span>" + esc(number(scale.rule_matches || 1)) + " low-severity match</span>" +
             "<span>" + esc(number(scale.correlation_alerts || 3)) + " baseline correlations</span>" +
           "</div>" +
-          '<div class="scale-bar" aria-hidden="true"><i style="width:' + curatedShare + '%"></i><i></i></div>' +
-          '<p class="scale-note">The curated fixture and scale baseline overlap; 494,254 is the combined run, not a sum of both.</p>' +
+          '<div class="scale-bar" aria-hidden="true"><i style="width:' + scenarioShare + '%"></i><i></i></div>' +
+          '<p class="scale-note">' + esc(number(scaled)) + ' baseline events plus ' + esc(number(scenario)) + ' scenario events equals ' + esc(number(total)) + ' total.</p>' +
         "</div>";
     }
 
@@ -1075,8 +1073,8 @@
         '</ul></div><div><h5>Guardrails</h5><ul class="instrument-list">' +
         guardrails.map((item) => "<li>" + esc(item) + "</li>").join("") +
         "</ul></div></div>" +
-        '<h5>Observed CloudTrail evidence</h5><div class="validation-table-wrap"><table class="validation-table hunt-table handoff-evidence"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody>' +
-        rows + "</tbody></table></div>" +
+        '<details class="signal-all"><summary>Observed CloudTrail evidence / ' + esc(number((evidence.events || []).length)) + ' events</summary><div class="validation-table-wrap"><table class="validation-table hunt-table handoff-evidence"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody>' +
+        rows + "</tbody></table></div></details>" +
         '<p class="handoff-read"><b>How the route is read.</b> Apsis sends the ordered principals and the edge ids. Penumbra joins each id to the evidence manifest. One event per edge marks it observed; the route is observed only when every edge is observed. The cut is the smallest permission set that closes the route, and the guardrails keep it closed.</p>';
     }
 
@@ -1113,8 +1111,6 @@
         '<div class="validation-table-wrap"><table class="signal-events"><thead><tr><th>Time</th><th>Kind</th><th>Actor</th><th>Target</th><th>Rule / event</th></tr></thead><tbody>' +
         list.map(eventRow).join("") + "</tbody></table></div>"
       );
-      const visibleEvents = rows.slice(0, 8);
-      const remainingEvents = rows.slice(8);
       const license = capture.license || {};
       const window = capture.window || evidence.window || {};
       const provenance =
@@ -1151,13 +1147,9 @@
         "</div>" +
         '<div class="handoff-contract"><b>Why this is malicious.</b> ' + esc(alert.summary || "") + "</div>" +
         '<div class="handoff-contract is-benign"><b>Benign alternative.</b> ' + esc(alert.benign_alternative || "") + "</div>" +
-        "<h5>Cited " + esc(node === "capture" ? "capture" : node) + " events</h5>" +
-        eventTable(visibleEvents) +
-        (remainingEvents.length
-          ? '<details class="signal-all"><summary>Show all ' + esc(rows.length) + " cited events</summary>" +
-            eventTable(remainingEvents) + "</details>"
-          : "") +
-        provenance +
+        '<details class="signal-all"><summary>Cited events / ' + esc(number(rows.length)) + ' ' + esc(node === "capture" ? "capture" : node) + ' events</summary>' +
+        eventTable(rows) + "</details>" +
+        '<details class="signal-all"><summary>Capture provenance</summary>' + provenance + "</details>" +
         '<p class="handoff-read"><b>How the signal is read.</b> ' + esc(source.how || "") + "</p>";
     }
 
@@ -1308,18 +1300,18 @@
     $("#roadmapKicker").textContent = roadmap.kicker || "Portfolio roadmap";
     $("#roadmapTitle").textContent = roadmap.title || "Three complete projects, one shared evidence shape.";
     const positions = [{ x: 50, y: 20 }, { x: 75, y: 76 }, { x: 25, y: 76 }];
+    const glyphs = {
+      penumbra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="12" r="7"/><path d="M18 5a8 8 0 0 0 0 14"/></svg>',
+      apsis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="4" transform="rotate(-28 12 12)"/><circle cx="18" cy="7" r="2"/></svg>',
+      network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/></svg>'
+    };
     $("#roadmapOrbit").innerHTML =
-      '<span class="portfolio-disc" aria-hidden="true">' +
-        '<span class="portfolio-ring r1"></span>' +
-        '<span class="portfolio-ring r2"></span>' +
-        '<span class="portfolio-ring r3"></span>' +
-        '<span class="portfolio-center"><b>' + items.length + '</b><span>projects</span><small>one evidence shape</small></span>' +
-      '</span>' +
+      '<div class="portfolio-spine"><span>one shared evidence shape</span><i></i></div>' +
       items.map((project, index) => {
         const pos = positions[index % positions.length];
         return '<button class="orbit-node" type="button" role="tab" data-index="' + index +
           '" style="--x:' + pos.x + '%;--y:' + pos.y + '%" aria-selected="' + (index === 0 ? "true" : "false") +
-          '" data-id="' + esc(project.id) + '"><span>' + esc(project.name) + "</span></button>";
+          '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span>" + esc(project.name) + "</span></button>";
       }).join("");
     const detail = $("#roadmapDetail");
     const tabs = Array.from(document.querySelectorAll("#roadmapOrbit .orbit-node"));
@@ -1350,7 +1342,7 @@
       });
     });
     render(0);
-    $("#roadmapNote").innerHTML = "All three projects are done. They lead with different scales: Penumbra's curated events, Apsis's graph reachability, and Limen's packet volume. " +
+    $("#roadmapNote").innerHTML = "All three projects are done. They lead with different scales: Penumbra's total event volume, Apsis's graph reachability, and Limen's packet volume. " +
       '<a href="https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md" target="_blank" rel="noreferrer">Full roadmap</a>.';
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
@@ -2083,6 +2075,7 @@
     const taProgress = $("#taProgress");
     const taWords = ["First contact", "Baily's beads", "Second contact", "Totality", "Third contact", "Fourth contact"];
     let taTick = 0;
+    let taFrame = 0;
     let taWordIndex = -1;
 
     /* The act is not decoration: it reports the run's peak hour and opens it. */
@@ -2141,13 +2134,45 @@
       if (taHint) taHint.style.opacity = String(Math.max(0, 1 - t * 5));
       if (taProgress) taProgress.style.transform = "scaleX(" + t.toFixed(4) + ")";
     }
+    const taPlay = $("#taPlay");
+    if (taPlay) {
+      taPlay.addEventListener("click", () => {
+        if (taFrame) {
+          cancelAnimationFrame(taFrame);
+          taFrame = 0;
+          taPlay.textContent = "Play the totality";
+          taPlay.setAttribute("aria-pressed", "false");
+          return;
+        }
+        if (reduce) {
+          renderTotality(1);
+          return;
+        }
+        const start = performance.now();
+        const duration = 4200;
+        taPlay.textContent = "Pause the totality";
+        taPlay.setAttribute("aria-pressed", "true");
+        const tick = (now) => {
+          const value = Math.min(1, (now - start) / duration);
+          renderTotality(value);
+          if (value < 1) {
+            taFrame = requestAnimationFrame(tick);
+          } else {
+            taFrame = 0;
+            taPlay.textContent = "Play the totality";
+            taPlay.setAttribute("aria-pressed", "false");
+          }
+        };
+        taFrame = requestAnimationFrame(tick);
+      });
+    }
     function updateTotality() {
       const rect = totalityAct.getBoundingClientRect();
       const span = Math.max(1, rect.height - window.innerHeight);
       renderTotality((0 - rect.top) / span);
     }
     function scheduleTotality() {
-      if (taTick) return;
+      if (taFrame || taTick) return;
       taTick = requestAnimationFrame(() => {
         taTick = 0;
         updateTotality();
@@ -3635,6 +3660,51 @@
     if (event.target === $("#caseModal") || event.target.closest("[data-close-case]")) closeCase();
   });
 
+  /* ---------------------------------------------------------- report shelf */
+  const repoBase = "https://github.com/Meruyert5/penumbra";
+  const reportItems = cases.slice(0, 3).map((item, index) => ({
+    type: "Case",
+    title: item.id + " / " + item.title,
+    question: item.summary,
+    href: item.path,
+    local: true
+  })).concat([
+    { type: "Validation", title: "Evaluation and validation", question: "What the detection evidence proves, and what it does not.", href: repoBase + "/blob/main/docs/evaluation.md" },
+    { type: "Validation", title: "Per-rule benchmark", question: "TP, FP, FN, precision, and recall across 16 labelled windows.", href: repoBase + "/blob/main/docs/validation/benchmark.md" },
+    { type: "Validation", title: "Total scale run", question: "494,254 events, 50 detections, 11 correlations, and the baseline split.", href: repoBase + "/blob/main/docs/validation/scale-results.md" },
+    { type: "Hunt", title: "Threat-hunting report", question: "Four hypotheses, their queries, evidence, verdicts, and detection changes.", href: repoBase + "/blob/main/hunts/README.md" },
+    { type: "Cloud", title: "Cloud detection pack", question: "Three CloudTrail detections and the Apsis hand-off.", href: repoBase + "/blob/main/cloud/README.md" },
+    { type: "IR", title: "Incident-response casebook", question: "Three close-outs with containment, recovery, metrics, and lessons.", href: repoBase + "/blob/main/cases/IR.md" },
+    { type: "Handoff", title: "Apsis handoff", question: "The observed-path alert, evidence, cut, and guardrails.", href: repoBase + "/tree/main/integrations/apsis" },
+    { type: "Handoff", title: "Limen handoff", question: "The network signal, 26 cited events, and the v1.1 contract.", href: repoBase + "/tree/main/integrations/network" }
+  ]);
+  const reportLibrary = $("#reportLibrary");
+  if (reportLibrary) {
+    const tabs = ["All", "Case", "Validation", "Hunt", "Cloud", "IR", "Handoff"];
+    let activeReportType = "All";
+    $("#reportCount").textContent = number(reportItems.length);
+    const renderReports = () => {
+      const visible = reportItems.filter((item) => activeReportType === "All" || item.type === activeReportType);
+      $("#reportTabs").innerHTML = tabs.map((type) => (
+        '<button class="instrument-tab" type="button" role="tab" data-report-type="' + esc(type) +
+        '" aria-selected="' + (type === activeReportType ? "true" : "false") + '">' + esc(type) + "</button>"
+      )).join("");
+      reportLibrary.innerHTML = visible.map((item) => (
+        '<article class="report-card"><span class="report-type">' + esc(item.type) + "</span>" +
+        "<h4>" + esc(item.title) + "</h4><p>" + esc(item.question) + "</p>" +
+        '<a class="report-open" href="' + esc(item.href) + '"' + (item.local ? "" : ' target="_blank" rel="noreferrer"') + ">Open report →</a></article>"
+      )).join("");
+      $("#reportTabs").querySelectorAll(".instrument-tab").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeReportType = button.dataset.reportType;
+          renderReports();
+        });
+      });
+    };
+    renderReports();
+    $("#reportsNote").innerHTML = "Every report traces to the committed run and its cited evidence. Full source links point at the repository.";
+  }
+
   /* ------------------------------------------------------------------- copy */
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -3929,6 +3999,7 @@
     { group: "Go", label: "Recurrence", hint: "06", run: () => goTo("#reproduce") },
     { group: "Go", label: "After", hint: "07", run: () => goTo("#after") },
     { group: "Go", label: "Incoming handoffs", hint: "Apsis / network", run: () => goTo("#handoffPanel") },
+    { group: "Go", label: "Report shelf", hint: "11 reports", run: () => goTo("#reportsPanel") },
     { group: "Filter", label: "All detections", hint: "clear severity", run: () => { setLevel("all"); goTo("#ledger"); } },
     { group: "Filter", label: "Critical detections", hint: number(severity.critical || 0), run: () => { setLevel("critical"); goTo("#ledger"); } },
     { group: "Filter", label: "High detections", hint: number(severity.high || 0), run: () => { setLevel("high"); goTo("#ledger"); } },
@@ -3938,6 +4009,7 @@
     { group: "View", label: "Run the recorded pipeline", hint: "five stages", run: () => { goTo("#pathStrip"); const button = $("#pathPlay"); if (button) button.click(); } },
     { group: "View", label: "Replay the recorded build", hint: "seven commands", run: () => { goTo("#reproduce"); const button = $("#buildPlay"); if (button) button.click(); } },
     { group: "View", label: "Replay the validation scan", hint: "50 rules", run: () => { goTo("#validationPanel"); const button = $("#validationReplay"); if (button) button.click(); } },
+    { group: "View", label: "Play the totality", hint: "sequence", run: () => { goTo("#totalityAct"); const button = $("#taPlay"); if (button) button.click(); } },
     { group: "View", label: "Export filtered queue as CSV", hint: "download", run: exportRowsCsv },
     { group: "View", label: "Focus the watch floor", hint: "fullscreen", run: toggleLedgerFocus },
     { group: "View", label: "Switch theme", hint: "paper / night", run: toggleTheme },

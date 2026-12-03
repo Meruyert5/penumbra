@@ -10490,3 +10490,97 @@ body::after { display: none; }
 .terminal .cmd code { min-width: 0; }
 .terminal .cmd button { justify-self: end; }
 .terminal .cmd-out { grid-column: 1 / -1; flex-basis: auto; }
+/* Saros interlude: warm parchment, not pure white, in the Umbra theme. */
+:root[data-theme="umbra"] .interlude-kicker { color: var(--sun-3); opacity: 1; }
+:root[data-theme="umbra"] .interlude-quote { color: #D9C7AE; }
+:root[data-theme="umbra"] .interlude-quote em { color: var(--sun-3); }
+:root[data-theme="umbra"] .path-cap { color: #8F806B; }
+#roadmapPanel .orbit-node { display: inline-flex; align-items: center; gap: 6px; }
+.orbit-glyph { display: inline-flex; width: 14px; height: 14px; color: var(--accent); }
+.orbit-glyph svg { width: 14px; height: 14px; }
+.report-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--instrument);
+  border-radius: 2px 14px 2px 2px;
+  background: var(--surface);
+}
+.report-type { color: var(--muted); font: 500 7.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.report-card h4 { margin: 0; color: var(--text); font: 500 17px/1.15 var(--serif); letter-spacing: -.01em; }
+.report-card p { margin: 0; color: var(--text-2); font: 500 10px/1.5 var(--sans); }
+.report-open { margin-top: auto; color: var(--instrument); font: 500 9px/1.2 var(--mono); letter-spacing: .04em; text-decoration: none; }
+.report-open:hover { text-decoration: underline; }
+#reportsPanel { --instrument: var(--accent); --instrument-2: var(--accent-2); }
+.portfolio-disc {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,227,179,.035) 0 1px, transparent 1px 7px),
+    conic-gradient(from 18deg, rgba(248,143,34,.13), transparent 18%, rgba(111,217,227,.1) 38%, transparent 54%, rgba(249,92,75,.1) 72%, transparent 90%);
+}
+.portfolio-ring.r1 { border-color: color-mix(in srgb, var(--sun-2) 32%, var(--line)); }
+.portfolio-ring.r2 { border-color: color-mix(in srgb, var(--accent) 28%, var(--line)); }
+.portfolio-ring.r3 { border-color: color-mix(in srgb, var(--ochre) 26%, var(--line)); }
+#roadmapPanel .orbit-node[data-id="penumbra"] .orbit-glyph { color: var(--sun-2); }
+#roadmapPanel .orbit-node[data-id="apsis"] .orbit-glyph { color: var(--ochre); }
+#roadmapPanel .orbit-node[data-id="network"] .orbit-glyph { color: var(--accent-2); }
+.ta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.ta-actions .mini { border-color: rgba(255,227,179,.28); color: var(--sun-3); }
+/* Portfolio ledger: a three-track evidence list, deliberately not a radar. */
+#roadmapPanel .roadmap-orbit {
+  width: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px 18px 2px 2px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--instrument) 6%, var(--surface)), var(--surface) 55%);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: visible;
+}
+.portfolio-spine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 2px 8px;
+  color: var(--muted);
+  font: 500 7.5px/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.portfolio-spine i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+#roadmapPanel .orbit-node {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 10px/1.2 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transform: none;
+  justify-content: flex-start;
+}
+#roadmapPanel .orbit-node:hover {
+  border-color: var(--accent);
+  border-left-color: var(--sun-2);
+  transform: none;
+}
+#roadmapPanel .orbit-node[aria-selected="true"] {
+  border-color: var(--accent);
+  border-left-color: var(--sun-2);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+#roadmapPanel .orbit-node .orbit-glyph { flex: none; }
+.orbit-layout .roadmap-orbit { max-width: none; }
