@@ -1,6 +1,6 @@
 # Portfolio roadmap
 
-Three complete projects, one shared evidence shape. Each project owns one scale.
+One contract, three delivered proofs. Each project owns one scale and sends one artifact.
 They share evidence formats and case studies, not a separate integration layer.
 
 ## Principles
@@ -66,7 +66,7 @@ defensible detection.
 | Detections | Done | Twelve rules in five families, each with a benign control and ATT&CK mapping |
 | Reports | Done | Two full hunt reports and one PCAP-to-detection walkthrough |
 | Dashboard | Done | Nine views: overview, captures, survey, hunts, detections, flows, timeline, reports, handoff |
-| Penumbra handoff | Done | `flow.suspicious` alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in `integrations/network/` |
+| Penumbra handoff | Done | `flow.suspicious` alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in `integrations/limen/` |
 
 **Done means:** a reviewer can replay a capture, see the hunt, and explain why the
 traffic is benign or malicious.
@@ -74,7 +74,7 @@ traffic is benign or malicious.
 ## Sequence
 
 1. Apsis: complete. Graph, minimum cut, drift, observed paths, guardrails, the
-   case study, live import, the eight-view console, and the Penumbra handoff are
+   case study, live import, the nine-view console, and the Penumbra handoff are
    done.
 2. Penumbra: complete. Detection, validation, hunting, IR, triage, the cloud
    pack, and the live dashboard are done.
@@ -90,14 +90,14 @@ count:
 
 | Project | Primary scale | Depth |
 |---|---|---|
-| Penumbra | 494,254 total events (9,224 curated fixture + 494,004 scale baseline); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
-| Apsis | 16 accounts / 194 identities / 144 routes / 37 cut edges | 18 escalation primitives, 8-view console, CloudTrail overlay, drift |
-| Limen | 35 captures / 493,620 normalized events / 12 rules | 5 hunts, 29 findings, 9 views, capture provenance |
+| Penumbra | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
+| Apsis | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view console, CloudTrail overlay, drift |
+| Limen | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 Limen's event count is high because packet captures are high-volume. Penumbra's
-total run is 494,254 events: a 9,224 curated fixture plus a 494,004 scale
-baseline. Apsis's scale is graph reachability, not event volume. Comparisons
-should use the unit that the project actually proves.
+total run is 494,254 events: 494,004 baseline events plus 250 scenario events.
+Apsis's scale is graph reachability, not event volume. Comparisons should use
+the unit that the project actually proves.
 
 ## Shared evidence
 

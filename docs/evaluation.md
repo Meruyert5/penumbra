@@ -13,18 +13,17 @@ comparison, or a source of real incident telemetry.
 
 The committed dashboard represents one deterministic total run: 494,254
 synthetic events across Windows, Linux, web, AWS CloudTrail, and network flow
-over 24 hours. It combines a 9,224-event curated fixture with a 494,004-event
-scale baseline; the fixture and baseline overlap, so the combined count is not
-their sum. The run contains 34 attack scenarios, 50 Sigma rules, 8 correlation
-specs, and three case reports. About 8,280 of the events come from the
-benign baseline loop; raw volume is therefore not the main gap. Independent
-labels, source diversity, and real noise are.
+over 24 hours: 494,004 baseline events plus 250 scenario events. The run
+contains 34 attack scenarios, 50 Sigma rules, 8 correlation specs, and three
+case reports. The 9,224-event curated fixture is a separate fast-review slice;
+it overlaps the baseline and is not added to the total. Raw volume is therefore
+not the main gap. Independent labels, source diversity, and real noise are.
 
 ### Corpus roles
 
 | Corpus | Role | Why it exists |
 |---|---|---|
-| 494,254-event total run | Main dashboard and case corpus | 34 attack scenarios plus a 494,004-event scale baseline; deterministic |
+| 494,254-event total run | Main dashboard and case corpus | 494,004 baseline events plus 250 scenario events; deterministic |
 | 9,224-event curated fixture | Fast review fixture | 34 attack scenarios plus a 690-loop baseline; drives the three cases |
 | 89,704-event benign baseline | False-positive and scale test | 10× baseline; no attack scenarios; cannot replace the case corpus |
 | 494,004-event scale baseline | Ingestion and query scale test | 55x baseline; no attacks; three volume correlations expose scale noise |

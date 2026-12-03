@@ -68,6 +68,6 @@ python -c "import jsonschema, json; jsonschema.validate(json.load(open('alert.js
 
 The CloudTrail overlay and the read-only IAM import now ship in Apsis. This
 handoff was generated from the shipped synthetic observed-path case and is
-stable across those engine changes. Apsis tests: 89 Python tests, 5 logic
+stable across those engine changes. Apsis tests: 117 Python tests, 18 logic
 tests, a successful console build, and valid alert/evidence contracts.
 

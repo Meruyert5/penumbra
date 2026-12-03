@@ -21,7 +21,7 @@ account.
 | Permanent target | `https://penumbra.is-a.dev` (domain still available; registration pending) |
 | Tests | 80 passing |
 | Apsis | Complete |
-| Dashboard corpus | 494,254 total events: 9,224 curated fixture + 494,004 scale baseline |
+| Dashboard corpus | 494,254 total events: 494,004 baseline + 250 scenario events |
 | Real validation | 1,381 events across five indices and 16 labelled windows; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline; 494,004-event scale baseline |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 
@@ -40,11 +40,11 @@ convergence figure, and a detail pane that shows the event behind each step.
 `penumbra.evidence/v1` manifest, the case narrative, the guardrails and the
 before/after route snapshots. Both payloads validate against the copied schemas.
 Penumbra reads the alert and cites the evidence; it does not import Apsis code.
-Apsis is complete. Its 89 Python tests, 5 logic tests, console build, and both
+Apsis is complete. Its 117 Python tests, 18 logic tests, console build, and both
 contracts pass. Source repository: <https://github.com/Meruyert5/apsis>.
 
 **Limen (delivered).** Limen delivered the network handoff as data in
-[`integrations/network/`](../integrations/network/): a `flow.suspicious` alert,
+[`integrations/limen/`](../integrations/limen/): a `flow.suspicious` alert,
 26 cited flow/DNS/IDS events, the capture provenance, the case, the response and
 the v1.1 schemas. The alert and evidence validate against the copied contracts;
 the Apsis v1 payloads remain valid. The finding is a 9.02-second TCP beacon with

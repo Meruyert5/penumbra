@@ -1,6 +1,6 @@
 # Benchmark metrics
 
-Fig. 4 now carries a real, small-sample benchmark: 16 reviewed windows across
+Fig. 5 now carries a real, small-sample benchmark: 16 reviewed windows across
 five indices, scored per rule. `pipeline.benchmark` is the engine. It does not
 download data and it does not infer labels from what happened to fire. The labels
 manifest is human-reviewed.
@@ -69,7 +69,7 @@ Counts are **sample-level**, not event-level. A rule that fires in a labelled
 window counts once for that window. Alert volume is the exact count from the
 compiled KQL query, not the 100-event EQL sample stored in `alerts.json`.
 
-In Fig. 4, click a rule name to open the labelled windows behind its counts,
+In Fig. 5, click a rule name to open the labelled windows behind its counts,
 including each window's result, date range, expected rule, and note.
 
 ## The false negative

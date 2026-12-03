@@ -105,7 +105,7 @@ def test_payload_has_every_dashboard_field(tmp_path):
         RULES,
         CASES,
     )
-    for key in ("meta", "severity", "alerts", "correlations", "timeline", "hosts", "sources", "coverage", "cases", "validation", "scale", "hunts", "roadmap", "response", "cloud_pack", "ir", "handoff", "pipeline"):
+    for key in ("meta", "severity", "alerts", "correlations", "timeline", "hosts", "sources", "coverage", "cases", "reports", "validation", "scale", "hunts", "roadmap", "response", "cloud_pack", "ir", "handoff", "pipeline"):
         assert key in payload
     assert payload["scale"]["events_indexed"] == 494004
     assert payload["scale"]["correlation_alerts"] == 3
@@ -119,6 +119,10 @@ def test_payload_has_every_dashboard_field(tmp_path):
     assert scale["correlations"] == 3
     assert payload["hunts"]["summary"]["hunts"] == 4
     assert payload["roadmap"]["projects"][0]["name"] == "Penumbra"
+    assert len(payload["reports"]) == 11
+    assert payload["reports"][0]["type"] == "Case"
+    assert payload["reports"][0]["body"].startswith("#")
+    assert payload["reports"][-1]["path"].startswith("integrations/limen/")
     assert payload["response"]["summary"]["incidents"] >= 1
     assert payload["cloud_pack"]["summary"]["detections"] == 3
     assert len(payload["ir"]["cases"]) == 3

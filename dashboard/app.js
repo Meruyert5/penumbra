@@ -126,7 +126,7 @@
 
   /* Modal/palette behavior: keep the page still and the focus inside. */
   function syncOverlayLock() {
-    const open = ["#palette", "#keysModal", "#caseModal"].some((selector) => {
+    const open = ["#palette", "#keysModal", "#caseModal", "#reportModal"].some((selector) => {
       const node = $(selector);
       return node && node.classList.contains("on");
     });
@@ -184,6 +184,10 @@
     : null;
   function observeCounts() {
     $$("[data-count]").forEach((node) => {
+      if (node.hasAttribute("data-count-static")) {
+        node.textContent = number(Number(node.dataset.count || 0)) + (node.dataset.suffix || "");
+        return;
+      }
       if (reduce || !countObserver) { animateCount(node); return; }
       countObserver.observe(node);
     });
@@ -1225,7 +1229,7 @@
         '<a href="https://github.com/Meruyert5/apsis" target="_blank" rel="noreferrer">Apsis</a> + ' +
         '<a href="https://github.com/Meruyert5/limen" target="_blank" rel="noreferrer">Limen</a>; data: ' +
         '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/apsis" target="_blank" rel="noreferrer">apsis</a> / ' +
-        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/network" target="_blank" rel="noreferrer">network</a>.';
+        '<a href="https://github.com/Meruyert5/penumbra/tree/main/integrations/limen" target="_blank" rel="noreferrer">limen</a>.';
     }
 
     sourceTabs.innerHTML = sources.map((source, index) => (
@@ -1297,20 +1301,18 @@
   const roadmap = DATA.roadmap;
   if (roadmapPanel && roadmap && (roadmap.projects || []).length) {
     const items = roadmap.projects;
-    $("#roadmapKicker").textContent = roadmap.kicker || "Portfolio roadmap";
-    $("#roadmapTitle").textContent = roadmap.title || "Three complete projects, one shared evidence shape.";
-    const positions = [{ x: 50, y: 20 }, { x: 75, y: 76 }, { x: 25, y: 76 }];
+    $("#roadmapKicker").textContent = roadmap.kicker || "Evidence ledger";
+    $("#roadmapTitle").textContent = roadmap.title || "One contract, three delivered proofs.";
     const glyphs = {
       penumbra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="12" r="7"/><path d="M18 5a8 8 0 0 0 0 14"/></svg>',
       apsis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="4" transform="rotate(-28 12 12)"/><circle cx="18" cy="7" r="2"/></svg>',
-      network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/></svg>'
+      limen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/></svg>'
     };
     $("#roadmapOrbit").innerHTML =
       '<div class="portfolio-spine"><span>one shared evidence shape</span><i></i></div>' +
       items.map((project, index) => {
-        const pos = positions[index % positions.length];
         return '<button class="orbit-node" type="button" role="tab" data-index="' + index +
-          '" style="--x:' + pos.x + '%;--y:' + pos.y + '%" aria-selected="' + (index === 0 ? "true" : "false") +
+          '" aria-selected="' + (index === 0 ? "true" : "false") +
           '" data-id="' + esc(project.id) + '"><span class="orbit-glyph">' + (glyphs[project.id] || glyphs.penumbra) + "</span><span>" + esc(project.name) + "</span></button>";
       }).join("");
     const detail = $("#roadmapDetail");
@@ -1322,14 +1324,19 @@
         '<span class="instrument-module"><b>' + esc(module.name) + "</b>" +
         '<span class="instrument-state is-' + esc(module.state) + '">' + esc(module.state) + "</span></span>"
       )).join("");
+      const proof = (project.proof || []).map((item) => (
+        "<div><dt>" + esc(item.label) + "</dt><dd>" + esc(item.value) + "</dd></div>"
+      )).join("");
       detail.innerHTML =
         '<div class="instrument-detail-head"><div><span class="instrument-id">' + esc(project.role) + "</span>" +
         "<h4>" + esc(project.name) + "</h4></div>" +
         '<span class="instrument-chip">' + esc(project.status) + "</span></div>" +
+        '<dl class="proof-grid">' + proof + "</dl>" +
         '<p class="instrument-copy">' + esc(project.thesis) + "</p>" +
         (project.scale ? '<p class="instrument-copy"><b>Scale</b> ' + esc(project.scale) + "</p>" : "") +
         '<div class="instrument-modules">' + modules + "</div>" +
-        '<p class="instrument-copy"><b>Done means</b> ' + esc(project.done) + "</p>";
+        '<p class="instrument-copy"><b>Done means</b> ' + esc(project.done) + "</p>" +
+        (project.url ? '<a class="instrument-link" href="' + esc(project.url) + '" target="_blank" rel="noreferrer">Open the live site →</a>' : "");
     };
     tabs.forEach((tab, index) => {
       tab.addEventListener("click", () => render(index));
@@ -1342,8 +1349,8 @@
       });
     });
     render(0);
-    $("#roadmapNote").innerHTML = "All three projects are done. They lead with different scales: Penumbra's total event volume, Apsis's graph reachability, and Limen's packet volume. " +
-      '<a href="https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md" target="_blank" rel="noreferrer">Full roadmap</a>.';
+    $("#roadmapNote").innerHTML = (roadmap.note || "Each row links to the live site, the scale it proves, and the artifact it sends.") + " " +
+      '<a href="https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md" target="_blank" rel="noreferrer">Full ledger</a>.';
   } else if (roadmapPanel) {
     roadmapPanel.hidden = true;
   }
@@ -3064,6 +3071,7 @@
   }
 
   function syncFloorStatus() {
+    $("#wfEvents").textContent = number(meta.events_indexed || 0);
     $("#wfDetections").textContent = number(detections.length);
     $("#wfCorrelations").textContent = number(correlations.length);
     $("#wfErrors").textContent = number(errors.length);
@@ -3662,25 +3670,168 @@
 
   /* ---------------------------------------------------------- report shelf */
   const repoBase = "https://github.com/Meruyert5/penumbra";
-  const reportItems = cases.slice(0, 3).map((item, index) => ({
-    type: "Case",
-    title: item.id + " / " + item.title,
-    question: item.summary,
-    href: item.path,
-    local: true
-  })).concat([
-    { type: "Validation", title: "Evaluation and validation", question: "What the detection evidence proves, and what it does not.", href: repoBase + "/blob/main/docs/evaluation.md" },
-    { type: "Validation", title: "Per-rule benchmark", question: "TP, FP, FN, precision, and recall across 16 labelled windows.", href: repoBase + "/blob/main/docs/validation/benchmark.md" },
-    { type: "Validation", title: "Total scale run", question: "494,254 events, 50 detections, 11 correlations, and the baseline split.", href: repoBase + "/blob/main/docs/validation/scale-results.md" },
-    { type: "Hunt", title: "Threat-hunting report", question: "Four hypotheses, their queries, evidence, verdicts, and detection changes.", href: repoBase + "/blob/main/hunts/README.md" },
-    { type: "Cloud", title: "Cloud detection pack", question: "Three CloudTrail detections and the Apsis hand-off.", href: repoBase + "/blob/main/cloud/README.md" },
-    { type: "IR", title: "Incident-response casebook", question: "Three close-outs with containment, recovery, metrics, and lessons.", href: repoBase + "/blob/main/cases/IR.md" },
-    { type: "Handoff", title: "Apsis handoff", question: "The observed-path alert, evidence, cut, and guardrails.", href: repoBase + "/tree/main/integrations/apsis" },
-    { type: "Handoff", title: "Limen handoff", question: "The network signal, 26 cited events, and the v1.1 contract.", href: repoBase + "/tree/main/integrations/network" }
-  ]);
+  const reportItems = (DATA.reports || []).map((item) => ({
+    id: String(item.id || item.path || item.title),
+    type: String(item.type || "Report"),
+    title: String(item.title || "Report"),
+    question: String(item.question || ""),
+    path: String(item.path || ""),
+    body: String(item.body || "")
+  }));
+
+  /* A deliberately small Markdown reader: headings, tables, lists, quotes,
+     fenced code, and inline emphasis. Everything is escaped before styling, so
+     the committed report text cannot inject markup into the dashboard. */
+  function inlineMarkdown(text) {
+    let out = esc(text);
+    const codes = [];
+    out = out.replace(/`([^`]+)`/g, (match, code) => {
+      codes.push(code);
+      return "\u0001" + (codes.length - 1) + "\u0001";
+    });
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, href) => {
+      const safe = /^(https?:|mailto:|#|\/|\.\/|\.\.\/)/i.test(href) ? href : "#";
+      return '<a href="' + safe + '" target="_blank" rel="noreferrer">' + label + "</a>";
+    });
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    out = out.replace(/\u0001(\d+)\u0001/g, (match, index) => "<code>" + codes[Number(index)] + "</code>");
+    return out;
+  }
+
+  function renderMarkdown(markdown) {
+    const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let paragraph = [];
+    let i = 0;
+    const flush = () => {
+      if (!paragraph.length) return;
+      out.push("<p>" + inlineMarkdown(paragraph.join(" ")) + "</p>");
+      paragraph = [];
+    };
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) {
+        flush();
+        i += 1;
+        continue;
+      }
+      if (/^```/.test(line)) {
+        flush();
+        const language = line.slice(3).trim();
+        const code = [];
+        i += 1;
+        while (i < lines.length && !/^```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        i += 1;
+        out.push(
+          '<pre class="report-code"' + (language ? ' data-lang="' + esc(language) + '"' : "") +
+          "><code>" + esc(code.join("\n")) + "</code></pre>"
+        );
+        continue;
+      }
+      const heading = line.match(/^(#{1,6})\s+(.*)$/);
+      if (heading) {
+        flush();
+        const level = Math.min(4, Math.max(2, heading[1].length + 1));
+        out.push("<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">");
+        i += 1;
+        continue;
+      }
+      if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)) {
+        flush();
+        out.push("<hr>");
+        i += 1;
+        continue;
+      }
+      if (/^>\s?/.test(line)) {
+        flush();
+        const quote = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) {
+          quote.push(lines[i].replace(/^>\s?/, ""));
+          i += 1;
+        }
+        out.push("<blockquote>" + inlineMarkdown(quote.join(" ")) + "</blockquote>");
+        continue;
+      }
+      if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) {
+        flush();
+        const split = (row) => row.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((cell) => cell.trim());
+        const head = split(line);
+        const align = split(lines[i + 1]).map((cell) => {
+          if (/^:.*:$/.test(cell)) return "center";
+          if (/^:/.test(cell)) return "left";
+          if (/:$/.test(cell)) return "right";
+          return "";
+        });
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+          rows.push(split(lines[i]));
+          i += 1;
+        }
+        out.push(
+          '<div class="report-table-wrap"><table><thead><tr>' +
+          head.map((cell, index) => "<th" + (align[index] ? ' style="text-align:' + align[index] + '"' : "") + ">" + inlineMarkdown(cell) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows.map((row) => "<tr>" + head.map((cell, index) => "<td>" + inlineMarkdown(row[index] || "") + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table></div>"
+        );
+        continue;
+      }
+      if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+        flush();
+        const ordered = /^\s*\d+\./.test(line);
+        const items = [];
+        while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*([-*+]|\d+\.)\s+/, ""));
+          i += 1;
+        }
+        const tag = ordered ? "ol" : "ul";
+        out.push("<" + tag + ">" + items.map((item) => "<li>" + inlineMarkdown(item) + "</li>").join("") + "</" + tag + ">");
+        continue;
+      }
+      paragraph.push(line.trim());
+      i += 1;
+    }
+    flush();
+    return out.join("");
+  }
+
   const reportLibrary = $("#reportLibrary");
-  if (reportLibrary) {
-    const tabs = ["All", "Case", "Validation", "Hunt", "Cloud", "IR", "Handoff"];
+  const reportModal = $("#reportModal");
+  let reportReturnFocus = null;
+  function closeReport() {
+    if (!reportModal || !reportModal.classList.contains("on")) return;
+    reportModal.classList.remove("on");
+    reportModal.setAttribute("aria-hidden", "true");
+    syncOverlayLock();
+    if (reportReturnFocus && reportReturnFocus.focus) reportReturnFocus.focus({ preventScroll: true });
+  }
+  function openReport(id) {
+    const item = reportItems.find((entry) => entry.id === id);
+    if (!item || !reportModal) return;
+    reportReturnFocus = document.activeElement;
+    $("#reportModalKicker").textContent = item.type + " / Penumbra";
+    $("#reportModalTitle").textContent = item.title;
+    $("#reportModalSummary").textContent = item.question;
+    $("#reportModalMeta").innerHTML =
+      "<div><span>Type</span><b>" + esc(item.type) + "</b></div>" +
+      "<div><span>Source</span><b>" + esc(item.path) + "</b></div>";
+    $("#reportModalBody").innerHTML = item.body
+      ? renderMarkdown(item.body.replace(/^#\s+.*(?:\r?\n)+/, ""))
+      : "<p>This report body was not bundled in this build. Use the source link to read it in the repository.</p>";
+    $("#reportModalSource").href = repoBase + "/blob/main/" + item.path;
+    $("#reportModalCopy").dataset.copy = item.path;
+    reportModal.classList.add("on");
+    reportModal.setAttribute("aria-hidden", "false");
+    syncOverlayLock();
+    $(".file-close", $("#reportFile")).focus();
+  }
+  if (reportLibrary && reportModal) {
+    const tabs = ["All"].concat(Array.from(new Set(reportItems.map((item) => item.type))));
     let activeReportType = "All";
     $("#reportCount").textContent = number(reportItems.length);
     const renderReports = () => {
@@ -3690,9 +3841,11 @@
         '" aria-selected="' + (type === activeReportType ? "true" : "false") + '">' + esc(type) + "</button>"
       )).join("");
       reportLibrary.innerHTML = visible.map((item) => (
-        '<article class="report-card"><span class="report-type">' + esc(item.type) + "</span>" +
-        "<h4>" + esc(item.title) + "</h4><p>" + esc(item.question) + "</p>" +
-        '<a class="report-open" href="' + esc(item.href) + '"' + (item.local ? "" : ' target="_blank" rel="noreferrer"') + ">Open report →</a></article>"
+        '<button class="report-card" type="button" data-report-id="' + esc(item.id) + '">' +
+        '<span class="report-top"><span class="report-type">' + esc(item.type) + "</span>" +
+        '<span class="report-open">Read report</span></span>' +
+        '<span class="report-title">' + esc(item.title) + "</span>" +
+        '<span class="report-question">' + esc(item.question) + "</span></button>"
       )).join("");
       $("#reportTabs").querySelectorAll(".instrument-tab").forEach((button) => {
         button.addEventListener("click", () => {
@@ -3702,7 +3855,14 @@
       });
     };
     renderReports();
-    $("#reportsNote").innerHTML = "Every report traces to the committed run and its cited evidence. Full source links point at the repository.";
+    reportLibrary.addEventListener("click", (event) => {
+      const card = event.target.closest(".report-card");
+      if (card) openReport(card.dataset.reportId);
+    });
+    reportModal.addEventListener("click", (event) => {
+      if (event.target === reportModal || event.target.closest("[data-close-report]")) closeReport();
+    });
+    $("#reportsNote").innerHTML = "Each card opens the full argument in a report reader, with tables, evidence blocks, and the source path. Nothing leaves the page.";
   }
 
   /* ------------------------------------------------------------------- copy */
@@ -3833,6 +3993,118 @@
   }
   if (buildPlay) buildPlay.addEventListener("click", playBuild);
 
+  /* ------------------------------------------------------ saros recurrence */
+  const sarosPanel = $("#sarosPanel");
+  if (sarosPanel) {
+    const cycles = [
+      {
+        no: "144",
+        date: "2008 November 1",
+        return: "2008",
+        duration: "1m 58s",
+        drift: "west / 108°",
+        track: 38,
+        angle: "-122deg",
+        offset: "-17px",
+        note: "The previous return is the before state: the same family, a shallower track, and a shorter shadow. The lab uses it to show what changes between runs.",
+        foot: "A shallower track, a different queue."
+      },
+      {
+        no: "145",
+        date: "2026 November 11",
+        return: "2026",
+        duration: "4m 21s",
+        drift: "due west",
+        track: 100,
+        angle: "0deg",
+        offset: "0px",
+        note: "The lab borrows Saros as a clock, not an ephemeris. The window and its 494,254 events are synthetic; the recurrence is what makes the run reproducible.",
+        foot: "Same geometry, same run, same evidence."
+      },
+      {
+        no: "146",
+        date: "2044 November 21",
+        return: "2044",
+        duration: "3m 44s",
+        drift: "west / 112°",
+        track: 71,
+        angle: "122deg",
+        offset: "19px",
+        note: "The next return steps the node onward: a wider offset, a shorter totality, the same eighteen-year beat. Change one input and the evidence should move with it.",
+        foot: "One seed, one shadow, one receipt."
+      }
+    ];
+    const sarosDial = $("#sarosDial");
+    const sarosTicks = $("#sarosTicks");
+    const sarosPlay = $("#sarosPlay");
+    const sarosTrack = $("#sarosTrack");
+    let sarosIndex = 1;
+    let sarosTimer = null;
+
+    sarosTicks.innerHTML = Array.from({ length: 18 }, (_, step) => {
+      const angle = (step / 18) * Math.PI * 2 - Math.PI / 2;
+      const inner = 99;
+      const outer = 106;
+      return '<line class="saros-tick" x1="' + (130 + Math.cos(angle) * inner).toFixed(1) +
+        '" y1="' + (130 + Math.sin(angle) * inner).toFixed(1) +
+        '" x2="' + (130 + Math.cos(angle) * outer).toFixed(1) +
+        '" y2="' + (130 + Math.sin(angle) * outer).toFixed(1) + '"/>';
+    }).join("");
+
+    function renderSaros(next) {
+      sarosIndex = (next + cycles.length) % cycles.length;
+      const cycle = cycles[sarosIndex];
+      sarosDial.style.setProperty("--saros-angle", cycle.angle);
+      sarosDial.style.setProperty("--saros-offset", cycle.offset);
+      $("#sarosCycle").textContent = "Saros " + cycle.no + " / " + cycle.date;
+      $("#sarosDate").textContent = cycle.duration + " of totality";
+      $("#sarosNote").textContent = cycle.note;
+      $("#sarosReturn").textContent = cycle.return;
+      $("#sarosDrift").textContent = cycle.drift;
+      sarosTrack.style.width = cycle.track + "%";
+      $("#sarosFoot").textContent = cycle.foot;
+    }
+
+    function stopSaros() {
+      if (sarosTimer) {
+        window.clearInterval(sarosTimer);
+        sarosTimer = null;
+      }
+      if (sarosPlay) {
+        sarosPlay.textContent = "run the cycle";
+        sarosPlay.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    if (sarosPlay) {
+      sarosPlay.addEventListener("click", () => {
+        if (sarosTimer) {
+          stopSaros();
+          return;
+        }
+        if (reduce) {
+          renderSaros(sarosIndex + 1);
+          return;
+        }
+        sarosPlay.textContent = "stop the cycle";
+        sarosPlay.setAttribute("aria-pressed", "true");
+        let steps = 0;
+        sarosTimer = window.setInterval(() => {
+          renderSaros(sarosIndex + 1);
+          steps += 1;
+          if (steps >= cycles.length * 2) stopSaros();
+        }, 900);
+      });
+    }
+    $$("[data-saros]", sarosPanel).forEach((button) => {
+      button.addEventListener("click", () => {
+        stopSaros();
+        renderSaros(sarosIndex + Number(button.dataset.saros));
+      });
+    });
+    renderSaros(sarosIndex);
+  }
+
   /* ------------------------------------------------------------------ tour */
   const steps = [
     { target: "#cover .ticket", title: "A run you can inspect", body: "This is the output of one deterministic run: 494,254 events, a 50-rule Sigma library, and eight correlation specs. The ticket is the receipt." },
@@ -3850,7 +4122,7 @@
     { target: "#reproduce .terminal", title: "Repeat the orbit", body: "Generation is seeded. Press replay build to walk the seven recorded commands and their outputs. The same commands produce the same events, the same alerts, and this same page. Swap the logsource map when you connect real telemetry." },
     { target: "#cloudPanel", title: "Hand off to Apsis", body: "The bridge shows the three CloudTrail detections Penumbra hands to Apsis. Select a detection to see the query and the response hand-off." },
     { target: "#handoffPanel", title: "Receive the handoff", body: "Penumbra reads the same alert and evidence contracts from Apsis and Limen. Apsis is a seven-hop CloudTrail route with a two-permission cut. Limen is a signal constellation: host, C2, DNS heartbeat, and capture, with 26 cited events. Both are delivered." },
-    { target: "#roadmapPanel", title: "Read the next record", body: "The A-side holds three complete projects. Select a track label to see its thesis, scale, module states, and what done means. Apsis, Penumbra, and Limen are complete." }
+    { target: "#roadmapPanel", title: "Read the evidence ledger", body: "Each row is a delivered proof: its scale, test count, live site, and the artifact it sends. Select a row to read the thesis and what done means." }
   ];
   const spot = $("#tourSpot");
   const tourCard = $("#tourCard");
@@ -3998,7 +4270,7 @@
     { group: "Go", label: "Eclipses", hint: "05", run: () => goTo("#cases") },
     { group: "Go", label: "Recurrence", hint: "06", run: () => goTo("#reproduce") },
     { group: "Go", label: "After", hint: "07", run: () => goTo("#after") },
-    { group: "Go", label: "Incoming handoffs", hint: "Apsis / network", run: () => goTo("#handoffPanel") },
+    { group: "Go", label: "Incoming handoffs", hint: "Apsis / Limen", run: () => goTo("#handoffPanel") },
     { group: "Go", label: "Report shelf", hint: "11 reports", run: () => goTo("#reportsPanel") },
     { group: "Filter", label: "All detections", hint: "clear severity", run: () => { setLevel("all"); goTo("#ledger"); } },
     { group: "Filter", label: "Critical detections", hint: number(severity.critical || 0), run: () => { setLevel("critical"); goTo("#ledger"); } },
@@ -4104,11 +4376,13 @@
       closePalette();
       closeKeys();
       closeCase();
+      closeReport();
       endTour();
       return;
     }
     const overlay = palette.classList.contains("on") ? palette
       : $("#caseModal").classList.contains("on") ? $("#caseModal")
+      : $("#reportModal").classList.contains("on") ? $("#reportModal")
       : $("#keysModal").classList.contains("on") ? $("#keysModal")
       : tourCard.classList.contains("on") ? tourCard
       : null;

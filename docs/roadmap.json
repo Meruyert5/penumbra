@@ -1,6 +1,6 @@
 {
-  "kicker": "After / Portfolio roadmap",
-  "title": "Three complete projects, one shared evidence shape.",
+  "kicker": "After / Evidence ledger",
+  "title": "One contract, three delivered proofs.",
   "intro": "Penumbra, Apsis, and Limen are complete. Each owns one scale: curated detection events, identity-graph reachability, and packet-capture volume. They share evidence formats and case studies, not a separate integration layer.",
   "principles": [
     "One sentence per project. If a module does not serve that sentence, it belongs somewhere else.",
@@ -53,7 +53,26 @@
         }
       ],
       "done": "A reviewer can follow a hunt or a case from telemetry to verdict without reading the source code.",
-      "scale": "494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events"
+      "scale": "494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events",
+      "proof": [
+        {
+          "label": "Run",
+          "value": "494,254 events"
+        },
+        {
+          "label": "Detections",
+          "value": "50"
+        },
+        {
+          "label": "Contract",
+          "value": "receives v1 + v1.1"
+        },
+        {
+          "label": "Tests",
+          "value": "80"
+        }
+      ],
+      "url": "https://meruyert5.github.io/penumbra/"
     },
     {
       "id": "apsis",
@@ -100,19 +119,48 @@
         {
           "name": "Fleet console",
           "state": "done",
-          "detail": "Eight-view static console with 3D planet/wireframe scenes, 2D fallback, fullscreen, command palette, and CSV ledger."
+          "detail": "Nine-view static console with 3D planet/wireframe scenes, 2D fallback, fullscreen, command palette, CSV ledger, scale view, and report reader."
         },
         {
           "name": "Penumbra handoff",
           "state": "done",
           "detail": "Validated alert, evidence, case, guardrails, and schemas delivered to integrations/apsis/."
+        },
+        {
+          "name": "Scale tier",
+          "state": "done",
+          "detail": "64-account combined fleet, 1,024 identities, 512 routes, 128 cut edges, and a 500,000-event CloudTrail overlay."
+        },
+        {
+          "name": "Reports layer",
+          "state": "done",
+          "detail": "In-console report argument with a viewport-bounded reader and source-linked evidence."
         }
       ],
       "done": "A reviewer can see a path, the evidence that it is real, and the guardrail that closes it.",
-      "scale": "16 accounts / 194 identities / 144 routes / 37 cut edges"
+      "scale": "64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events",
+      "proof": [
+        {
+          "label": "Fleet",
+          "value": "64 accounts"
+        },
+        {
+          "label": "Identities",
+          "value": "1,024"
+        },
+        {
+          "label": "CloudTrail",
+          "value": "500,000 events"
+        },
+        {
+          "label": "Tests",
+          "value": "117 + 18"
+        }
+      ],
+      "url": "https://meruyert5.github.io/apsis/"
     },
     {
-      "id": "network",
+      "id": "limen",
       "name": "Limen",
       "role": "Network threat hunting",
       "status": "done",
@@ -141,7 +189,7 @@
         {
           "name": "Penumbra handoff",
           "state": "done",
-          "detail": "flow.suspicious alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in integrations/network/."
+          "detail": "flow.suspicious alert, 26 cited events, capture provenance, case, response, and v1.1 schemas in integrations/limen/."
         },
         {
           "name": "Dashboard",
@@ -150,13 +198,27 @@
         }
       ],
       "done": "A reviewer can replay a capture, see the hunt, and explain why the traffic is benign or malicious.",
-      "scale": "35 captures / 493,620 normalized events / 12 rules"
+      "scale": "35 captures / 493,620 normalized events / 12 rules / 188 tests",
+      "proof": [
+        {
+          "label": "Captures",
+          "value": "35"
+        },
+        {
+          "label": "Events",
+          "value": "493,620"
+        },
+        {
+          "label": "Detections",
+          "value": "12"
+        },
+        {
+          "label": "Tests",
+          "value": "188"
+        }
+      ],
+      "url": "https://meruyert5.github.io/limen/"
     }
-  ],
-  "sequence": [
-    "Apsis: complete. Graph, minimum cut, drift, observed paths, guardrails, case study, live import, console, and the Penumbra handoff are done.",
-    "Penumbra: complete. Detection library, validation, hunting, IR casebook, triage automation, cloud pack, and the live dashboard are done.",
-    "Limen: complete. Capture lab, five hunts, twelve rules, two reports, nine-view dashboard, and the Penumbra handoff are done."
   ],
   "shared": [
     {
@@ -171,5 +233,6 @@
       "name": "Evidence manifest",
       "detail": "Source, hash, timestamp, query, and retention note for every artifact."
     }
-  ]
+  ],
+  "note": "Each row links to the live site, the scale it proves, and the artifact it sends. The contract is the shared boundary; nothing is imported across repositories."
 }

@@ -155,6 +155,100 @@ def copy_case_reports(cases: list[dict[str, Any]], docs_dir: Path) -> int:
     return copied
 
 
+REPORT_LIBRARY = [
+    (
+        "Validation",
+        "Evaluation and validation",
+        "What the detection evidence proves, and what it does not.",
+        "docs/evaluation.md",
+    ),
+    (
+        "Validation",
+        "Per-rule benchmark",
+        "TP, FP, FN, precision, and recall across 16 labelled windows.",
+        "docs/validation/benchmark.md",
+    ),
+    (
+        "Validation",
+        "Total scale run",
+        "494,254 events, 50 detections, 11 correlations, and the baseline split.",
+        "docs/validation/scale-results.md",
+    ),
+    (
+        "Hunt",
+        "Threat-hunting report",
+        "Four hypotheses, their queries, evidence, verdicts, and detection changes.",
+        "hunts/README.md",
+    ),
+    (
+        "Cloud",
+        "Cloud detection pack",
+        "Three CloudTrail detections and the Apsis hand-off.",
+        "cloud/README.md",
+    ),
+    (
+        "IR",
+        "Incident-response casebook",
+        "Three close-outs with containment, recovery, metrics, and lessons.",
+        "cases/IR.md",
+    ),
+    (
+        "Handoff",
+        "Apsis handoff",
+        "The observed-path alert, evidence, cut, and guardrails.",
+        "integrations/apsis/README.md",
+    ),
+    (
+        "Handoff",
+        "Limen handoff",
+        "The network signal, 26 cited events, and the v1.1 contract.",
+        "integrations/limen/README.md",
+    ),
+]
+
+
+def load_reports(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Bundle each report's Markdown so the dashboard can read it in place.
+
+    The cards used to send readers to raw `.md` files on GitHub. The dashboard
+    is self-contained, so the text travels with it and a small in-page renderer
+    turns it into a styled report. The repository link stays as the provenance
+    action.
+    """
+    reports: list[dict[str, Any]] = []
+    for case in cases:
+        source = CASES_DIR / case["slug"] / "report.md"
+        if not source.is_file():
+            print(f"  warning: {source} not found, report card will be skipped")
+            continue
+        reports.append(
+            {
+                "id": "case-" + str(case["slug"]),
+                "type": "Case",
+                "title": str(case["id"]) + " / " + str(case["title"]),
+                "question": case.get("summary", ""),
+                "path": case["path"],
+                "body": source.read_text(encoding="utf-8"),
+            }
+        )
+    for index, (report_type, title, question, relative) in enumerate(REPORT_LIBRARY):
+        source = ROOT / relative
+        if not source.is_file():
+            print(f"  warning: {source} not found, report card will be skipped")
+            continue
+        reports.append(
+            {
+                "id": f"report-{index:02d}",
+                "type": report_type,
+                "title": title,
+                "question": question,
+                "path": relative,
+                "body": source.read_text(encoding="utf-8"),
+            }
+        )
+    return reports
+
+
 def coverage_payload(compiled: list[dict[str, Any]], correlations: list[Any]) -> dict[str, Any]:
     tiles, covered = coverage_tiles(compiled, correlations)
     tactics: list[dict[str, Any]] = []
@@ -249,6 +343,7 @@ def build_payload(
     compiled = json.loads(rules_path.read_text(encoding="utf-8"))
     specs = load_specs()
     cases = load_cases(cases_path)
+    reports = load_reports(cases)
 
     alerts = document.get("alerts") or []
     correlations = document.get("correlations") or []
@@ -324,10 +419,10 @@ def build_payload(
 
     handoff_alert_path = ROOT / "integrations" / "apsis" / "alert.json"
     handoff_evidence_path = ROOT / "integrations" / "apsis" / "evidence.json"
-    limen_source_path = ROOT / "integrations" / "network" / "source.json"
-    limen_alert_path = ROOT / "integrations" / "network" / "alert.json"
-    limen_evidence_path = ROOT / "integrations" / "network" / "evidence.json"
-    limen_capture_path = ROOT / "integrations" / "network" / "capture.json"
+    limen_source_path = ROOT / "integrations" / "limen" / "source.json"
+    limen_alert_path = ROOT / "integrations" / "limen" / "alert.json"
+    limen_evidence_path = ROOT / "integrations" / "limen" / "evidence.json"
+    limen_capture_path = ROOT / "integrations" / "limen" / "capture.json"
     handoff = None
     if handoff_alert_path.is_file() and handoff_evidence_path.is_file():
         handoff_sources = [
@@ -370,6 +465,7 @@ def build_payload(
         "sources": sources,
         "coverage": coverage,
         "cases": cases,
+        "reports": reports,
         "validation": validation,
         "scale": scale,
         "hunts": hunts,

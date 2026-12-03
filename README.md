@@ -39,7 +39,7 @@ Penumbra is a detection lab you can rerun. It generates a 494,254-event run — 
 | 5 minutes | [`cases/case-002-multi-stage-intrusion/report.md`](cases/case-002-multi-stage-intrusion/report.md) | Follow one investigation from alert to verdict |
 | 5 minutes | [`docs/attck-coverage.md`](docs/attck-coverage.md) and [`docs/tuning.md`](docs/tuning.md) | Check coverage and the tuning record |
 | 2 minutes | [`integrations/apsis/README.md`](integrations/apsis/README.md) | Read the delivered Apsis handoff: a seven-hop route, its evidence, cut, and guardrails |
-| 1 minute | [`integrations/network/README.md`](integrations/network/README.md) | Read the delivered Limen network handoff: a 9.02-second beacon, 26 cited events, capture provenance, response, and the v1.1 contract |
+| 1 minute | [`integrations/limen/README.md`](integrations/limen/README.md) | Read the delivered Limen network handoff: a 9.02-second beacon, 26 cited events, capture provenance, response, and the v1.1 contract |
 | 2 minutes | [`tests/`](tests) and [`ci.yml`](.github/workflows/ci.yml) | See rules treated as reviewed software |
 
 ## What this is, and what it is not
@@ -324,9 +324,9 @@ Representative coverage:
 * EQL and KQL panels with syntax highlighting and one-click copy
 * Case cards with a detection chain that opens a case-file summary and links to the published investigation reports
 * A case-chain player that steps through each investigation's detections in order, with the rule, time, host, and EQL for every step
-* A report shelf with 11 case, validation, hunt, cloud, IR, and handoff reports, filtered by type and linked to the source
-* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, shared Apsis/Limen handoff convergence, and flat portfolio ledger, each with a selector and one detail pane
-* A playable totality sequence, a scrubbable path of totality, and a light curve that pins the peak hour
+* A report shelf with 11 case, validation, hunt, cloud, IR, and handoff reports, filtered by type and read in a styled case-file reader, with the source path kept for provenance
+* A response flow, hunt radar, IR timeline scrubber, cloud hand-off bridge, shared Apsis/Limen handoff convergence, and a flat evidence ledger, each with a selector and one detail pane
+* A playable totality sequence, a scrubbable path of totality, a light curve that pins the peak hour, and a three-return Saros recurrence dial
 * Recorded players for the five-stage pipeline, the seven-command build, and the 50-rule validation sweep, each with a step control
 * A validation matrix with focusable rule tiles and a live status readout, plus a per-rule benchmark table
 * A host-lane hour axis and a severity-mix bar in the watch floor status band
@@ -525,14 +525,14 @@ the After chapter.
 - **Penumbra:** complete. Detection library, validation, hunting, IR casebook,
   triage automation, the cloud detection pack, and the live dashboard are done.
 - **Apsis:** complete. Graph, minimum cut, drift, observed paths, guardrails,
-  the case study, live IAM import, the eight-view console, and the validated
+  the case study, live IAM import, the nine-view console, and the validated
   Penumbra alert/evidence handoff are done. Repository:
   <https://github.com/Meruyert5/apsis>.
-- **Limen (network):** complete. 35 public captures, 493,620 normalized events,
+- **Limen:** complete. 35 public captures, 493,620 normalized events,
   five hunts, twelve rules, two reports, one walkthrough, a nine-view dashboard,
   and the delivered Penumbra handoff. Repository:
   <https://github.com/Meruyert5/limen>. See
-  [`integrations/network/`](integrations/network/).
+  [`integrations/limen/`](integrations/limen/).
 
 Other backlog items:
 
@@ -541,9 +541,9 @@ Other backlog items:
 - [ ] Wire `pipeline/detect.py` into a webhook notifier for a simulated on-call flow
 - [ ] Add a Zeek or PCAP source and a beaconing detection with jitter analysis
 
-The three projects are not ranked by raw event count. Limen's 493,620 events
+The deliveries are not ranked by raw event count. Limen's 493,620 events
 come from high-volume packet captures; Penumbra's total is 494,254 events;
-Apsis's 194 identities produce 144 routes. The scale table in
+Apsis's 1,024 identities produce 512 routes. The scale table in
 [docs/roadmap.md](docs/roadmap.md#scale-is-not-one-number) compares the units
 each project actually proves.
 

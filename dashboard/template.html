@@ -92,9 +92,10 @@
           <span class="line display-heavy"><span>Keep the <em>shadow.</em></span></span>
         </h1>
         <p class="lede">
-          One deterministic orbit through a 50-rule Sigma library. Raw telemetry crosses
-          into Elasticsearch EQL matches, correlations, and three defensible case files.
-          Every number on this page traces back to an event and the query that found it.
+          One deterministic orbit: 494,254 events, 50 Sigma rules, and 1,381 real
+          validation events. Raw telemetry crosses into Elasticsearch EQL matches,
+          correlations, and three defensible case files. Every number on this page
+          traces back to an event and the query that found it.
         </p>
         <div class="cover-actions">
           <a class="btn primary" href="#ledger">
@@ -132,11 +133,12 @@
           <dl class="ticket-rows">
             <div><dt>Generated</dt><dd id="railGenerated">loading</dd></div>
             <div><dt>Window</dt><dd id="railWindow">24 hours</dd></div>
-            <div><dt>Total</dt><dd><b data-count id="railTotalEvents">0</b> events</dd></div>
-            <div><dt>Baseline</dt><dd><b data-count id="railScaleEvents">0</b> events</dd></div>
+            <div><dt>Total</dt><dd><b data-count data-count-static id="railTotalEvents">494,254</b> events</dd></div>
+            <div><dt>Baseline</dt><dd><b data-count data-count-static id="railScaleEvents">494,004</b> events</dd></div>
             <div><dt>Scenarios</dt><dd>34</dd></div>
-            <div><dt>Library</dt><dd><b data-count id="railRules">0</b> Sigma rules</dd></div>
-            <div><dt>Correlation</dt><dd><b data-count id="railCorr">0</b> specs</dd></div>
+            <div><dt>Real</dt><dd>1,381 validation events</dd></div>
+            <div><dt>Library</dt><dd><b data-count data-count-static id="railRules">50</b> Sigma rules</dd></div>
+            <div><dt>Correlation</dt><dd><b data-count data-count-static id="railCorr">8</b> specs</dd></div>
             <div><dt>Seed</dt><dd>1337</dd></div>
             <div><dt>Integrity</dt><dd id="railErrors">0 execution errors</dd></div>
           </dl>
@@ -153,7 +155,7 @@
             <span>100% obsc.</span>
           </div>
           <div class="ticket-barcode" aria-hidden="true"><i></i></div>
-          <div class="ticket-foot"><span id="ticketWindow">24 hour window</span><span>Synthetic telemetry</span></div>
+          <div class="ticket-foot"><span id="ticketWindow">24 hour window</span><span>Synthetic main / real validation</span></div>
         </aside>
       </div>
     </div>
@@ -348,7 +350,7 @@
     <section class="instrument" id="responsePanel" aria-labelledby="responseTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label">Fig. 2 / Response</p>
+          <p class="chapter-label">Fig. 3 / Response</p>
           <h3 id="responseTitle">From alert to action.</h3>
           <p class="instrument-lede">A dry-run engine that enriches, groups, and recommends; no external API is called.</p>
         </div>
@@ -393,6 +395,7 @@
       <div class="wf-status">
         <span class="wf-live"><i aria-hidden="true"></i>Watch floor</span>
         <span>24h window</span>
+        <span><b id="wfEvents">494,254</b> events</span>
         <span><b id="wfDetections">0</b> detections</span>
         <span><b id="wfCorrelations">0</b> coincidences</span>
         <span><b id="wfErrors">0</b> execution errors</span>
@@ -460,7 +463,7 @@
 <section class="instrument" id="huntsPanel" aria-labelledby="huntsTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label">Fig. 3 / Hunting</p>
+          <p class="chapter-label">Fig. 4 / Hunting</p>
           <h3 id="huntsTitle">Hypothesis first, alert second.</h3>
           <p class="instrument-lede">Four questions the alert queue could not answer on its own.</p>
         </div>
@@ -516,7 +519,7 @@
 
 <section class="validation-panel" id="validationPanel" aria-labelledby="validationTitle">
       <div class="validation-head">
-        <p class="validation-kicker">Fig. 4 / Validation</p>
+        <p class="validation-kicker">Fig. 5 / Validation</p>
         <h3 id="validationTitle">What the rules did on real and benign data.</h3>
         <p class="validation-lede">A separate replay, not the dashboard run. The dashboard total run is 494,254 events: 494,004 baseline events plus 250 scenario events. The validation set adds 1,381 real events across five indices and 16 labelled windows.</p>
         <div class="validation-replay-row">
@@ -542,7 +545,7 @@
       <div class="validation-benchmark" id="validationBenchmark">
         <div class="validation-benchmark-head">
           <div>
-            <p class="validation-kicker">Fig. 4 / Per-rule benchmark</p>
+            <p class="validation-kicker">Fig. 5 / Per-rule benchmark</p>
             <h4>TP / FP / FN, precision, recall, and alert volume</h4>
           </div>
           <p class="validation-benchmark-score" id="validationBenchmarkScore">loading</p>
@@ -627,7 +630,7 @@
     <section class="instrument" id="reportsPanel" aria-labelledby="reportsTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label">Fig. 5 / Reports</p>
+          <p class="chapter-label">Fig. 6 / Reports</p>
           <h3 id="reportsTitle">The long-form evidence.</h3>
           <p class="instrument-lede">Every case, hunt, validation, cloud, IR, and handoff report in one shelf. Select a type, then open the argument.</p>
         </div>
@@ -641,7 +644,7 @@
     <section class="instrument" id="irPanel" aria-labelledby="irTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label">Fig. 6 / Casebook</p>
+          <p class="chapter-label">Fig. 7 / Casebook</p>
           <h3 id="irTitle">Close the loop.</h3>
           <p class="instrument-lede">What was contained, recovered, and learned, with the observed window and open questions.</p>
         </div>
@@ -699,6 +702,61 @@
       </div>
     </div>
 
+    <figure class="saros" id="sarosPanel" data-reveal>
+      <figcaption class="saros-head">
+        <span class="saros-kicker">Fig. 8 / Saros recurrence</span>
+        <div class="saros-controls">
+          <button class="mini" type="button" data-saros="-1" aria-label="prev Saros return">prev</button>
+          <button class="mini" type="button" id="sarosPlay" aria-pressed="false">run the cycle</button>
+          <button class="mini" type="button" data-saros="1" aria-label="next Saros return">next</button>
+        </div>
+      </figcaption>
+      <div class="saros-body">
+        <div class="saros-dial" id="sarosDial">
+          <svg viewBox="0 0 260 260" role="img" aria-labelledby="sarosSvgTitle">
+            <title id="sarosSvgTitle">A Saros recurrence dial. The node steps around an eighteen-mark orbit while the moon crosses the solar disk.</title>
+            <defs>
+              <radialGradient id="sarosSun" cx="50%" cy="42%" r="62%">
+                <stop offset="0" stop-color="#FFE3B3"/>
+                <stop offset=".55" stop-color="#FBB931"/>
+                <stop offset="1" stop-color="#EA6113"/>
+              </radialGradient>
+              <radialGradient id="sarosCorona">
+                <stop offset=".55" stop-color="#F88F22" stop-opacity=".5"/>
+                <stop offset="1" stop-color="#F88F22" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle class="saros-orbit" cx="130" cy="130" r="106"/>
+            <g id="sarosTicks" aria-hidden="true"></g>
+            <g class="saros-node" id="sarosNode" aria-hidden="true">
+              <circle class="saros-node-line" cx="130" cy="130" r="106"/>
+              <circle class="saros-node-halo" cx="130" cy="24" r="10"/>
+              <circle class="saros-node-dot" cx="130" cy="24" r="4"/>
+            </g>
+            <circle class="saros-corona" cx="130" cy="130" r="62" fill="url(#sarosCorona)"/>
+            <circle class="saros-sun" cx="130" cy="130" r="44" fill="url(#sarosSun)"/>
+            <g class="saros-moon" id="sarosMoon" aria-hidden="true">
+              <circle cx="130" cy="130" r="22" fill="#050403"/>
+            </g>
+            <circle class="saros-rim" cx="130" cy="130" r="44"/>
+          </svg>
+        </div>
+        <div class="saros-readout">
+          <span class="saros-era" id="sarosCycle">Saros 145 / 2026 November 11</span>
+          <b id="sarosDate">4m 21s of totality</b>
+          <p id="sarosNote">The lab borrows Saros as a clock, not an ephemeris. The window and its 494,254 events are synthetic; the recurrence is what makes the run reproducible.</p>
+          <dl class="saros-stats">
+            <div><dt>Return</dt><dd id="sarosReturn">2026</dd></div>
+            <div><dt>Shadow drift</dt><dd id="sarosDrift">due west</dd></div>
+            <div><dt>Run invariant</dt><dd>seed 1337</dd></div>
+            <div><dt>Events</dt><dd>494,254</dd></div>
+          </dl>
+          <div class="saros-track" aria-hidden="true"><i id="sarosTrack"></i></div>
+          <span class="saros-foot" id="sarosFoot">Same geometry, same run, same evidence.</span>
+        </div>
+      </div>
+    </figure>
+
   </section>
 
     <section class="chapter" id="after">
@@ -707,18 +765,18 @@
       <div class="chapter-intro">
         <p class="chapter-label">After</p>
         <h2>Keep the <span class="sans-word">shadow.</span></h2>
-        <p class="chapter-lede">What Penumbra hands to Apsis and Limen, and how the three projects share one evidence shape. All three are complete.</p>
+        <p class="chapter-lede">Two delivered handoffs, one shared contract, and the controls that keep each side honest. Read the evidence each one sends, not just the claim.</p>
       </div>
     </header>
 
 <section class="instrument" id="roadmapPanel" aria-labelledby="roadmapTitle">
       <div class="instrument-head">
         <div>
-          <p class="chapter-label" id="roadmapKicker">After / Portfolio roadmap</p>
-          <h3 id="roadmapTitle">Three complete projects, one shared evidence shape.</h3>
-          <p class="instrument-lede">Three projects, one shared evidence shape, no connector repo.</p>
+          <p class="chapter-label" id="roadmapKicker">After / Evidence ledger</p>
+          <h3 id="roadmapTitle">One contract, three delivered proofs.</h3>
+          <p class="instrument-lede">Scale, test count, live site, and the artifact each side sends. Select a row to read what it proves.</p>
         </div>
-        <div class="instrument-score"><b>3</b><span>projects</span></div>
+        <div class="instrument-score"><b>3</b><span>delivered proofs</span></div>
       </div>
       <div class="orbit-layout">
         <div class="roadmap-orbit" id="roadmapOrbit" role="tablist" aria-label="Projects"></div>
@@ -751,7 +809,7 @@
       <div class="instrument-head">
         <div>
           <p class="chapter-label">After / Incoming handoff</p>
-          <h3 id="handoffTitle">Two projects send evidence.</h3>
+          <h3 id="handoffTitle">Two handoffs send evidence.</h3>
           <p class="instrument-lede" id="handoffLede">Penumbra reads the same <code>penumbra.alert/v1</code> and <code>penumbra.evidence/v1</code> contracts from Apsis and Limen. Both handoffs are delivered; select a source to trace the evidence.</p>
         </div>
         <div class="instrument-score"><b id="handoffScore">0</b><span id="handoffScoreLabel">observed edges</span></div>
@@ -818,6 +876,22 @@
 
 <div class="case-modal" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle" aria-hidden="true">
   <article class="case-file" id="caseFile"></article>
+</div>
+
+<div class="case-modal report-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" aria-hidden="true">
+  <article class="case-file report-file" id="reportFile">
+    <button class="mini file-close" type="button" data-close-report aria-label="Close report">close</button>
+    <p class="file-kicker" id="reportModalKicker">Report</p>
+    <h2 id="reportModalTitle">Report</h2>
+    <p class="file-summary" id="reportModalSummary"></p>
+    <div class="report-meta" id="reportModalMeta"></div>
+    <div class="report-body" id="reportModalBody"></div>
+    <div class="file-actions">
+      <a class="btn primary" id="reportModalSource" href="#" target="_blank" rel="noreferrer">Open source on GitHub</a>
+      <button class="btn" type="button" id="reportModalCopy">Copy report path</button>
+      <button class="btn" type="button" data-close-report>Close</button>
+    </div>
+  </article>
 </div>
 
 <div class="tour-spot" id="tourSpot" aria-hidden="true"></div>
