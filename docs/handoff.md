@@ -40,7 +40,7 @@ convergence figure, and a detail pane that shows the event behind each step.
 `penumbra.evidence/v1` manifest, the case narrative, the guardrails and the
 before/after route snapshots. Both payloads validate against the copied schemas.
 Penumbra reads the alert and cites the evidence; it does not import Apsis code.
-Apsis is complete. Its 117 Python tests, 18 logic tests, console build, and both
+Apsis is complete. Its 118 Python tests, 19 logic tests, console build, and both
 contracts pass. Source repository: <https://github.com/Meruyert5/apsis>.
 
 **Limen (delivered).** Limen delivered the network handoff as data in

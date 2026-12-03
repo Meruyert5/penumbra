@@ -1,40 +1,41 @@
 # Penumbra
 
-**A solar eclipse detection lab. Read the light, keep the shadow.**
+**Read the light. Keep the shadow.**
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Elasticsearch 8.15](https://img.shields.io/badge/Elasticsearch-8.15-005571?logo=elasticsearch&logoColor=white)](docker-compose.yml)
-[![Sigma](https://img.shields.io/badge/rules-50%20Sigma-1f6feb)](rules/sigma)
-[![Tests](https://img.shields.io/badge/tests-80%20passing-2ea043)](tests)
-[![ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-48%20techniques-ff5d5d)](docs/attck-coverage.md)
+[![CI](https://github.com/Meruyert5/penumbra/actions/workflows/ci.yml/badge.svg)](https://github.com/Meruyert5/penumbra/actions/workflows/ci.yml)
+[![Pages](https://github.com/Meruyert5/penumbra/actions/workflows/pages.yml/badge.svg)](https://github.com/Meruyert5/penumbra/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2ea043)](.github/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Elasticsearch 8.15](https://img.shields.io/badge/Elasticsearch-8.15-005571?logo=elasticsearch&logoColor=white)](docker-compose.yml)
+[![Sigma 50](https://img.shields.io/badge/Sigma-50%20rules-1f6feb)](rules/sigma)
+[![ATT&CK 48](https://img.shields.io/badge/MITRE%20ATT%26CK-48%20techniques-6f42c1)](docs/attck-coverage.md)
+[![Tests 80](https://img.shields.io/badge/tests-80%20passing-2ea043)](tests)
 
-![Penumbra interactive dashboard](docs/assets/dashboard-corona.png)
+![Penumbra workbench: the eclipse cover and run ticket](docs/assets/dashboard-corona.png)
 
-Penumbra is a detection lab you can rerun. It generates a 494,254-event run — 494,004 baseline events plus 250 scenario events — compiles 50 Sigma rules to Elasticsearch EQL and KQL, runs them against a local Elasticsearch stack, correlates the matches, and turns the result into an interactive dashboard and three analyst case reports. Every number in the dashboard traces to an event and the query that found it.
+Penumbra is a detection and response workbench you can rerun. It generates a 494,254-event run — 494,004 baseline events plus 250 scenario events — compiles 50 Sigma rules to Elasticsearch EQL and KQL, runs them against a local Elasticsearch stack, correlates the matches, and turns the result into an interactive workbench and three analyst case reports. Every number in the workbench traces to an event and the query that found it.
 
-> **Project status: portfolio lab, not a production detection product.** The telemetry is synthetic and generated to exercise this rule set. The repository demonstrates detection-as-code, validation, triage, and reporting; it does not claim production precision or recall. The evidence boundary is documented in [Evaluation and validation](docs/evaluation.md).
+> **Project status: portfolio workbench, not a production detection product.** The telemetry is synthetic and generated to exercise this rule set. The repository demonstrates detection-as-code, validation, triage, and reporting; it does not claim production precision or recall. The evidence boundary is documented in [Evaluation and validation](docs/evaluation.md).
 
-**Repository status:** public. The dashboard is live at <https://meruyert5.github.io/penumbra/>. Run the site locally from `site/` after `python -m pipeline.report` and `python -m pipeline.publish`.
+**Repository status:** public. The workbench is live at <https://meruyert5.github.io/penumbra/>. Run the site locally from `site/` after `python -m pipeline.report` and `python -m pipeline.publish`.
 
 ## Contents
 
 - [Reviewer path](#reviewer-path)
 - [What you can inspect](#what-you-can-inspect)
 - [Quickstart](#quickstart)
-- [The dashboard](#the-dashboard)
+- [The workbench](#the-workbench)
 - [Detection library](#detection-library)
-- [Evaluation and validation](#evaluation-and-validation)
-- [Repository layout](#repository-layout)
-- [Publish the dashboard](#publish-the-dashboard)
+- [Evidence and limits](#evidence-and-limits)
+- [Repository map](#repository-map)
+- [Publish the workbench](#publish-the-workbench)
 - [Roadmap](#roadmap)
 
 ## Reviewer path
 
 | Time | Open | Why it matters |
 |---|---|---|
-| 2 minutes | [The live dashboard](https://meruyert5.github.io/penumbra/) | See the run, the peak hour, the coverage ring, and the triage queue |
+| 2 minutes | [The live workbench](https://meruyert5.github.io/penumbra/) | See the run, the peak hour, the coverage ring, and the triage queue |
 | 5 minutes | [`rules/sigma/`](rules/sigma) and [`rules/compiled/`](rules/compiled) | Read the source rule and the EQL/KQL that Elasticsearch actually runs |
 | 5 minutes | [`cases/case-002-multi-stage-intrusion/report.md`](cases/case-002-multi-stage-intrusion/report.md) | Follow one investigation from alert to verdict |
 | 5 minutes | [`docs/attck-coverage.md`](docs/attck-coverage.md) and [`docs/tuning.md`](docs/tuning.md) | Check coverage and the tuning record |
@@ -68,7 +69,7 @@ Penumbra is a detection lab you can rerun. It generates a 494,254-event run — 
 | ATT&CK coverage with an explicit gap view | [`docs/attck-coverage.md`](docs/attck-coverage.md) |
 | Detection tuning with recorded false positives | [`docs/tuning.md`](docs/tuning.md) |
 | Tests and CI that treat rules like software | [`tests/`](tests), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
-| A dashboard a reviewer can click through | [`docs/index.html`](docs/index.html) |
+| A workbench a reviewer can click through | [`docs/index.html`](docs/index.html) |
 
 ---
 
@@ -85,9 +86,20 @@ Penumbra is a detection lab you can rerun. It generates a 494,254-event run — 
 | **Response** | 27 dry-run incidents, 6 playbooks, 78 recommended actions, 85% containment coverage |
 | **Correlation** | Sliding windows with optional distinct-value thresholds, for example 10 attempts across 8 accounts |
 | **Backend** | Elasticsearch 8.15.3 and Kibana 8.15.3, single node, security disabled for lab use |
-| **Tests** | 80 passing: lint, compilation, correlation, lab generation, coverage, publishing, replay mapping, benchmark metrics, hunts, validation table, secret scan, ingest batching, dashboard assembly |
+| **Tests** | 80 passing: lint, compilation, correlation, lab generation, coverage, publishing, replay mapping, benchmark metrics, hunts, validation table, secret scan, ingest batching, workbench assembly |
 | **Validation** | 1,381 real events across five indices and 16 labelled windows; 5 rules matched; 6 TP / 0 FP / 1 FN; 0 not evaluable; 89,704-event benign baseline; 494,004-event scale baseline |
 | **Frontend** | One self-contained HTML file with no build step, CDN, or network request |
+
+## Portfolio scale
+
+The three deliveries lead with different units. They are not ranked by raw event
+count.
+
+| Project | Primary scale | Depth |
+| --- | --- | --- |
+| **Penumbra** | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
+| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view workbench, CloudTrail overlay, drift, 118 + 19 tests |
+| [Limen](https://meruyert5.github.io/limen/) | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 ---
 
@@ -113,7 +125,7 @@ flowchart LR
 
   K --> AL["alerts/alerts.json<br/>timeline · hosts · sources"]
   AL --> REP["pipeline/report.py"]
-  REP --> HTML["docs/index.html<br/>interactive dashboard"]
+  REP --> HTML["docs/index.html<br/>interactive workbench"]
   AL --> CASE["cases/*/report.md"]
   E --> COV["pipeline/coverage.py + heatmap.py"]
   COV --> DOC["docs/attck-coverage.md<br/>docs/assets/attck-heatmap.svg"]
@@ -128,7 +140,7 @@ The repo has two ingestion paths on purpose:
 
 ### Data provenance
 
-`pipeline/labgen.py` is the source of the run. The committed dashboard uses seed `1337` and base time `2026-11-11T12:30:00Z`; the same commands reproduce the same event count and timestamps. Every host, user, and address is synthetic. IP addresses use RFC 5737 documentation ranges, and the repository contains no customer logs, credentials, or personal data.
+`pipeline/labgen.py` is the source of the run. The committed workbench uses seed `1337` and base time `2026-11-11T12:30:00Z`; the same commands reproduce the same event count and timestamps. Every host, user, and address is synthetic. IP addresses use RFC 5737 documentation ranges, and the repository contains no customer logs, credentials, or personal data.
 
 The current corpus is deliberately synthetic, but it is no longer small: **494,254 events** across Windows, Linux, web, AWS CloudTrail, and network flow over 24 hours: 494,004 baseline events plus 250 scenario events. See [Evaluation and validation](docs/evaluation.md) for what is measured, what is not, and how to extend the evidence with real-telemetry datasets.
 
@@ -177,7 +189,7 @@ python -m pipeline.labgen --scenario all --baseline-loops 38000 --base-time 2026
 python -m pipeline.ingest --reset
 ```
 
-The `--base-time` value matches the committed dashboard. Omit it for a run against the current clock. The total event count stays at 494,254, but the timestamps move.
+The `--base-time` value matches the committed workbench. Omit it for a run against the current clock. The total event count stays at 494,254, but the timestamps move.
 
 ### 4. Compile and run the detections
 
@@ -188,7 +200,7 @@ python -m pipeline.detect --hours 24 --end 2026-11-11T12:30:00Z
 
 This writes `alerts/summary.md` and `alerts/alerts.json`. Omit `--end` for a live run against current telemetry.
 
-### 5. Build the dashboard
+### 5. Build the workbench
 
 ```powershell
 python -m pipeline.report --open
@@ -229,11 +241,11 @@ python -m pipeline.correlate --input lab/logs/linux.ndjson
 | `python -m pipeline.casebook` | Renders the IR close-outs into `cases/IR.md` |
 | `python -m pipeline.replay --source FILE` | Normalizes an OTRF/Mordor sample into lab NDJSON |
 | `python -m pipeline.validation` | Writes the synthetic per-rule results table |
-| `python -m pipeline.validation_results --write-results` | Writes the dashboard validation manifest |
+| `python -m pipeline.validation_results --write-results` | Writes the workbench validation manifest |
 | `python -m pipeline.benchmark --labels FILE` | Computes per-rule TP/FP/FN, precision, recall, and volume |
 | `python -m pipeline.correlate --input FILE` | Runs correlation over an exported NDJSON file |
 | `python -m pipeline.report --open` | Builds and opens `docs/index.html` |
-| `python -m pipeline.publish` | Copies only the dashboard, assets, and cases into `site/` for Pages |
+| `python -m pipeline.publish` | Copies only the workbench, assets, and cases into `site/` for Pages |
 | `python -m pipeline.coverage` | Regenerates `docs/attck-coverage.md` |
 | `python -m pipeline.heatmap` | Regenerates `docs/assets/attck-heatmap.svg` |
 | `python -m pipeline.lint` | Fails on missing rule metadata or ATT&CK tags |
@@ -303,7 +315,7 @@ Representative coverage:
 
 ---
 
-## The dashboard
+## The workbench
 
 [`docs/index.html`](docs/index.html) is generated by [`pipeline/report.py`](pipeline/report.py) and is completely self-contained. It works offline, from `file://`, and on GitHub Pages.
 
@@ -370,7 +382,7 @@ The `.caseless` fields come from the Winlogbeat processors. Without them, rules 
 python -m pytest -q
 ```
 
-The 80 tests cover rule metadata, Sigma compilation, correlation windows and distinct counts, telemetry generation, coverage accounting, public-site publishing, OTRF/Mordor, auditd, auth, nginx, Zeek, and Windows XML replay mapping, the synthetic per-rule table, benchmark metrics, hypothesis-driven hunts, cloud detections, triage, the IR casebook, a high-confidence secret-pattern scan, bulk ingest batching for large corpora, and dashboard assembly.
+The 80 tests cover rule metadata, Sigma compilation, correlation windows and distinct counts, telemetry generation, coverage accounting, public-site publishing, OTRF/Mordor, auditd, auth, nginx, Zeek, and Windows XML replay mapping, the synthetic per-rule table, benchmark metrics, hypothesis-driven hunts, cloud detections, triage, the IR casebook, a high-confidence secret-pattern scan, bulk ingest batching for large corpora, and workbench assembly.
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 
@@ -398,7 +410,7 @@ Generated artifacts are committed so reviewers can read them without running any
 
 ---
 
-## Evaluation and validation
+## Evidence and limits
 
 The current evidence is structural and behavioural, not statistical. CI proves that every rule has metadata and ATT&CK tags, compiles to EQL/KQL, stays in sync with generated artifacts, and fires on the matching lab scenario. The 494,254-event run produces 50 rule detections and 11 correlations: the 9 original scenario correlations plus 2 scale-noise correlations. The 89,704-event benign baseline and the 494,004-event scale baseline keep the volume comparison honest. None of that is a precision or recall measurement.
 
@@ -421,7 +433,7 @@ rule queries Security 5140, while the capture logged ADMIN$ access as 5145.
 Five rules had precision and recall of 1.000; the SMB rule had recall 0.000.
 That is a real small-sample benchmark, not an enterprise precision or recall
 measurement. A separate 89,704-event synthetic benign baseline produced one
-low-severity SSH match. The total dashboard run indexes and queries
+low-severity SSH match. The total workbench run indexes and queries
 **494,254 events** in 74.9 s / 17.0 s; it produces 50 rule detections and 11
 correlations, including two scale-noise correlations. See
 [Real-telemetry replay results](docs/validation/real-telemetry-results.md),
@@ -467,37 +479,37 @@ open questions. See [cases/IR.md](cases/IR.md).
 * Synthetic telemetry covers the detections in this repo. It does not model an enterprise baseline, so precision figures are illustrative, not production measurements.
 * Correlation runs in-process over a bounded event fetch of 10,000 events. That is fine for the lab and wrong at production scale.
 * All 45 priority techniques are covered in this lab. The gaps view remains as a regression check. Production precision still depends on real telemetry and tuning.
-* The dashboard is a static snapshot of one run. It is not a live SIEM view.
+* The workbench is a static snapshot of one run. It is not a live SIEM view.
 * There is no memory or API telemetry beyond LSASS handle access, so process injection and in-memory credential theft remain partly blind.
 
 ---
 
-## Repository layout
+## Repository map
 
 ```text
 rules/sigma/            Sigma rules (source of truth)
 rules/compiled/         Generated EQL/KQL and metadata (committed for review)
 correlations/           Threshold and distinct-value correlation specs
 pipeline/               compile, lint, coverage, labgen, ingest, detect, correlate, report, publish, heatmap
-dashboard/              Dashboard source: template, styles, script, icon, fonts
+dashboard/              Workbench source: template, styles, script, icon, fonts
 config/                 Elasticsearch template, Filebeat, Winlogbeat, index routing
 lab/logs/               Generated telemetry (gitignored)
 alerts/                 Detection output (gitignored)
-cases/                  Analyst case reports and dashboard metadata
+cases/                  Analyst case reports and workbench metadata
 integrations/           Cross-project handoffs: Apsis and Limen delivered
 docs/                   Dashboard, design system, runbook, tuning log, ATT&CK coverage, evaluation, publishing, validation
-site/                   Generated public site (dashboard + assets + cases; gitignored)
+site/                   Generated public site (workbench + assets + cases; gitignored)
 tests/                  pytest suite
 scripts/                Convenience scripts
 ```
 
 ---
 
-## Publish the dashboard
+## Publish the workbench
 
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes a filtered public site on every push to `main`:
 
-The live dashboard is <https://meruyert5.github.io/penumbra/>. The workflow deploys on every push to `main`.
+The live workbench is <https://meruyert5.github.io/penumbra/>. The workflow deploys on every push to `main`.
 
 ```powershell
 python -m pipeline.report
@@ -511,7 +523,7 @@ Pages is already enabled for this repository. For a fork:
 1. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
 2. Push to `main` or run the workflow manually. GitHub shows the published URL in the workflow run and in **Settings → Pages**.
 
-The dashboard has no server-side dependencies, so Pages serves it as-is. If you fork the repo under a different name, the workflow still publishes `site/`; no code change is needed.
+The workbench has no server-side dependencies, so Pages serves it as-is. If you fork the repo under a different name, the workflow still publishes `site/`; no code change is needed.
 
 See [Publishing checklist](docs/publishing.md) for repository metadata, the design-privacy options, and the post-deploy checks.
 
@@ -523,13 +535,13 @@ The full three-project roadmap is in [docs/roadmap.md](docs/roadmap.md) and
 the After chapter.
 
 - **Penumbra:** complete. Detection library, validation, hunting, IR casebook,
-  triage automation, the cloud detection pack, and the live dashboard are done.
+  triage automation, the cloud detection pack, and the live workbench are done.
 - **Apsis:** complete. Graph, minimum cut, drift, observed paths, guardrails,
-  the case study, live IAM import, the nine-view console, and the validated
+  the case study, live IAM import, the nine-view workbench, and the validated
   Penumbra alert/evidence handoff are done. Repository:
   <https://github.com/Meruyert5/apsis>.
 - **Limen:** complete. 35 public captures, 493,620 normalized events,
-  five hunts, twelve rules, two reports, one walkthrough, a nine-view dashboard,
+  five hunts, twelve rules, two reports, one walkthrough, a nine-view workbench,
   and the delivered Penumbra handoff. Repository:
   <https://github.com/Meruyert5/limen>. See
   [`integrations/limen/`](integrations/limen/).
@@ -555,7 +567,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing a rule or the pipeline
 
 ## Support
 
-The repository includes a `.github/FUNDING.yml` and is ready for a Sponsor button. GitHub Sponsors payouts depend on the maintainer's region; see [Publishing checklist](docs/publishing.md#sponsorship) for the supported paths. For now, the best support is a review, a reproducible issue, or sharing the dashboard.
+The repository includes a `.github/FUNDING.yml` and is ready for a Sponsor button. GitHub Sponsors payouts depend on the maintainer's region; see [Publishing checklist](docs/publishing.md#sponsorship) for the supported paths. For now, the best support is a review, a reproducible issue, or sharing the workbench.
 
 ## Author
 
@@ -563,10 +575,10 @@ The repository includes a `.github/FUNDING.yml` and is ready for a Sponsor butto
 
 This is an independent portfolio project. It is not affiliated with any company using the Penumbra name. The visual identity, the run, and the writing are part of the portfolio; the rules and pipeline are MIT-licensed for reuse.
 
-## License
+## License and credits
 
 [MIT](LICENSE). Use the rules and pipeline freely. Attribution is appreciated.
 
-The MIT license covers the pipeline, rules, tests, configuration, and documentation. The Penumbra name, wordmark, eclipse mark, and dashboard screenshots are brand identifiers; the license does not grant trademark rights. This is an independent portfolio project and is not affiliated with any company using the Penumbra name. If you plan to reuse the visual identity in a product, please ask first.
+The MIT license covers the pipeline, rules, tests, configuration, and documentation. The Penumbra name, wordmark, eclipse mark, and workbench screenshots are brand identifiers; the license does not grant trademark rights. This is an independent portfolio project and is not affiliated with any company using the Penumbra name. If you plan to reuse the visual identity in a product, please ask first.
 
 See [`NOTICE.md`](NOTICE.md) for copyright, font, and third-party notices.

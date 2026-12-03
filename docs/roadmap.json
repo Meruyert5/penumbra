@@ -1,7 +1,7 @@
 {
   "kicker": "After / Evidence ledger",
   "title": "One contract, three delivered proofs.",
-  "intro": "Penumbra, Apsis, and Limen are complete. Each owns one scale: curated detection events, identity-graph reachability, and packet-capture volume. They share evidence formats and case studies, not a separate integration layer.",
+  "intro": "Penumbra, Apsis, and Limen are complete. Each owns one scale: total detection events, identity-graph reachability, and packet-capture volume. They share evidence formats and case studies, not a separate integration layer.",
   "principles": [
     "One sentence per project. If a module does not serve that sentence, it belongs somewhere else.",
     "Every module produces evidence or a metric, not just code.",
@@ -154,7 +154,7 @@
         },
         {
           "label": "Tests",
-          "value": "117 + 18"
+          "value": "118 + 19"
         }
       ],
       "url": "https://meruyert5.github.io/apsis/"

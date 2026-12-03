@@ -12,7 +12,7 @@ They share evidence formats and case studies, not a separate integration layer.
 - Projects cross-link through schemas and case studies, never through a connector
   repository.
 
-## Penumbra — detection and response
+## Penumbra - detection and response workbench
 
 **Thesis:** Prove what a detection fired on, what happened next, and how well it
 performed.
@@ -30,7 +30,7 @@ performed.
 **Done means:** a reviewer can follow a hunt or a case from telemetry to verdict
 without reading the source code.
 
-## Apsis — cloud identity
+## Apsis - cloud identity workbench
 
 **Thesis:** Find every route from a low-privilege AWS principal to administrator,
 prove which ones are real, and sever them.
@@ -52,7 +52,7 @@ prove which ones are real, and sever them.
 **Done means:** a reviewer can see a path, the evidence that it is real, and the
 guardrail that closes it.
 
-## Limen - network threat hunting
+## Limen - network threat workbench
 
 **Thesis:** Hunt C2, DNS tunneling, and lateral movement from packet capture to a
 defensible detection.
@@ -74,12 +74,12 @@ traffic is benign or malicious.
 ## Sequence
 
 1. Apsis: complete. Graph, minimum cut, drift, observed paths, guardrails, the
-   case study, live import, the nine-view console, and the Penumbra handoff are
+   case study, live import, the nine-view workbench, and the Penumbra handoff are
    done.
 2. Penumbra: complete. Detection, validation, hunting, IR, triage, the cloud
    pack, and the live dashboard are done.
 3. Limen: complete. Capture lab, five hunts, twelve rules, two reports, the
-   nine-view dashboard, and the Penumbra handoff are done.
+   nine-view workbench, and the Penumbra handoff are done.
 
 The sequence is an order, not a schedule.
 
@@ -91,7 +91,7 @@ count:
 | Project | Primary scale | Depth |
 |---|---|---|
 | Penumbra | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
-| Apsis | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view console, CloudTrail overlay, drift |
+| Apsis | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view workbench, CloudTrail overlay, drift, 118 + 19 tests |
 | Limen | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 Limen's event count is high because packet captures are high-volume. Penumbra's
