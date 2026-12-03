@@ -44,6 +44,9 @@ jobs:
           path: site
           include-hidden-files: true
 
+      - name: Wait for artifact registration
+        run: sleep 10
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
