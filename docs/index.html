@@ -11180,6 +11180,13 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   .report-classification { gap: 4px 8px; }
   .report-classification span + span::before { margin-right: 8px; }
 }
+
+/* Chapter numerals: the gradient text box must be wider than the glyph. */
+.chapter-head { grid-template-columns: 94px 1fr; }
+.chapter-no { padding-right: 0.08em; }
+@media (max-width: 1080px) {
+  .chapter-head { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
