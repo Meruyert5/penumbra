@@ -351,9 +351,29 @@ The design system, motion rules, contrast evidence, and accessibility contract a
 
 Chrome Lighthouse against the built page reports **100 accessibility, 100 best practices, and 100 SEO**. Performance is not part of that audit, so this repo does not publish a performance score.
 
-<p align="center">
-  <img src="docs/assets/dashboard-umbra.png" alt="Penumbra in the Umbra theme, showing the watch floor, detection queue, and evidence inspector" width="820">
-</p>
+### Workbench screenshots
+
+The main instruments in both themes. Every view reads from the same committed run.
+
+![Penumbra in Umbra: the watch floor, detection queue, and evidence inspector](docs/assets/dashboard-umbra.png)
+
+![Hunting radar: four hypotheses, selected node, query, evidence, and detection change](docs/assets/dashboard-hunts.png)
+
+![Corona coverage: the priority-technique ring and ATT&CK matrix](docs/assets/dashboard-coverage.png)
+
+![Validation: the 50-rule matrix, replay control, and per-rule benchmark](docs/assets/dashboard-validation.png)
+
+![Eclipse chain: one case stepped through its detections, with the case cards below](docs/assets/dashboard-cases.png)
+
+![Report shelf: 15 case, validation, hunt, cloud, response, IR, handoff, and portfolio dossiers](docs/assets/dashboard-reports.png)
+
+![Analyst report dossier: cover, classification, abstract, contents, numbered sections, and evidence tables](docs/assets/dashboard-report-dossier.png)
+
+![IR casebook: the observed-window scrubber, containment, recovery, and lessons](docs/assets/dashboard-ir.png)
+
+![Saros recurrence: the three-return dial, totality duration, and deterministic run invariant](docs/assets/dashboard-saros.png)
+
+![Evidence ledger: the three delivered proofs, scale, tests, and live sites](docs/assets/dashboard-ledger.png)
 
 ---
 
