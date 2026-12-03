@@ -11074,6 +11074,112 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
 @media (max-width: 720px) {
   .report-arc { display: none; }
 }
+
+/* ------------------------------------------------ report dossier refinements */
+.case-modal .case-file {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.report-file {
+  width: min(980px, 100%);
+  padding: clamp(24px, 4vw, 46px);
+}
+.report-classification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 8px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.report-classification span + span::before {
+  content: "/";
+  margin-right: 14px;
+  color: var(--line);
+}
+.report-abstract-label {
+  display: block;
+  margin: 2px 0 4px;
+  color: var(--accent);
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.report-file .file-summary {
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.report-toc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 20px;
+  margin: 0 0 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: 2px 10px 2px 2px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+.report-toc-title {
+  grid-column: 1 / -1;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.report-toc a {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 0;
+  color: var(--text-2);
+  font: 500 10px/1.35 var(--sans);
+  text-decoration: none;
+}
+.report-toc a span {
+  flex: none;
+  color: var(--muted);
+  font: 500 8px/1.5 var(--mono);
+}
+.report-toc a:hover { color: var(--accent); }
+.report-toc a.is-sub { padding-left: 14px; font-size: 9.5px; }
+.report-body { font-size: 13.5px; line-height: 1.75; }
+.report-body h2,
+.report-body h3 { scroll-margin-top: 12px; }
+.report-body h2 { display: flex; align-items: baseline; gap: 10px; margin-top: 30px; }
+.report-body h3 { display: flex; align-items: baseline; gap: 8px; }
+.report-number {
+  flex: none;
+  color: var(--accent);
+  font: 500 9px/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+.report-body h2 .report-number { font-size: 11px; }
+.report-end {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 8px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.report-end span:last-child { overflow-wrap: anywhere; text-align: right; }
+@media (max-width: 720px) {
+  .report-toc { grid-template-columns: 1fr; }
+  .report-file { padding: 20px 16px; }
+  .report-classification { gap: 4px 8px; }
+  .report-classification span + span::before { margin-right: 8px; }
+}
 </style>
 </head>
 <body>
@@ -11997,10 +12103,20 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   <article class="case-file report-file" id="reportFile">
     <button class="mini file-close" type="button" data-close-report aria-label="Close report">close</button>
     <p class="file-kicker" id="reportModalKicker">Report</p>
+    <div class="report-classification">
+      <span>Analyst report</span>
+      <span>Internal / portfolio evidence</span>
+      <span>Prepared by Meruyert Oshayeva</span>
+    </div>
     <h2 id="reportModalTitle">Report</h2>
+    <span class="report-abstract-label">Abstract</span>
     <p class="file-summary" id="reportModalSummary"></p>
     <div class="report-meta" id="reportModalMeta"></div>
     <div class="report-body" id="reportModalBody"></div>
+    <div class="report-end">
+      <span>End of report</span>
+      <span id="reportModalEndSource"></span>
+    </div>
     <div class="file-actions">
       <a class="btn primary" id="reportModalSource" href="#" target="_blank" rel="noreferrer">Open source on GitHub</a>
       <button class="btn" type="button" id="reportModalCopy">Copy report path</button>
@@ -15727,13 +15843,20 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
   }
   $("#caseGrid").addEventListener("click", (event) => {
     const card = event.target.closest(".case-card");
-    if (card) openCase(Number(card.dataset.case));
+    if (!card) return;
+    const item = cases[Number(card.dataset.case)];
+    const report = item && reportItems.find((entry) => entry.id === "case-" + item.slug);
+    if (report) openReport(report.id);
+    else openCase(Number(card.dataset.case));
   });
   $("#caseGrid").addEventListener("keydown", (event) => {
     const card = event.target.closest(".case-card");
     if (!card || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
-    openCase(Number(card.dataset.case));
+    const item = cases[Number(card.dataset.case)];
+    const report = item && reportItems.find((entry) => entry.id === "case-" + item.slug);
+    if (report) openReport(report.id);
+    else openCase(Number(card.dataset.case));
   });
   $("#caseModal").addEventListener("click", (event) => {
     if (event.target === $("#caseModal") || event.target.closest("[data-close-case]")) closeCase();
@@ -15806,7 +15929,7 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
       const heading = line.match(/^(#{1,6})\s+(.*)$/);
       if (heading) {
         flush();
-        const level = Math.min(4, Math.max(2, heading[1].length + 1));
+        const level = Math.min(4, Math.max(2, heading[1].length));
         out.push("<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">");
         i += 1;
         continue;
@@ -15882,23 +16005,72 @@ button.report-card:focus-visible { outline: 2px solid var(--accent); outline-off
     syncOverlayLock();
     if (reportReturnFocus && reportReturnFocus.focus) reportReturnFocus.focus({ preventScroll: true });
   }
+  function decorateReport() {
+    const body = $("#reportModalBody");
+    const oldToc = $("#reportToc");
+    if (oldToc) oldToc.remove();
+    const headings = Array.from(body.querySelectorAll("h2, h3"));
+    let h2 = 0;
+    let h3 = 0;
+    const toc = [];
+    headings.forEach((heading) => {
+      let section = "";
+      if (heading.tagName === "H2") {
+        h2 += 1;
+        h3 = 0;
+        section = String(h2).padStart(2, "0");
+      } else {
+        h3 += 1;
+        section = String(h2).padStart(2, "0") + "." + String(h3).padStart(2, "0");
+      }
+      const label = heading.textContent.trim();
+      const id = "report-section-" + section.replace(/\./g, "-");
+      heading.id = id;
+      heading.insertAdjacentHTML("afterbegin", '<span class="report-number">' + section + "</span>");
+      toc.push(
+        '<a class="' + (heading.tagName === "H3" ? "is-sub" : "") + '" href="#' + id + '">' +
+        "<span>" + section + "</span>" + esc(label) + "</a>"
+      );
+    });
+    if (!toc.length) return;
+    const tocEl = document.createElement("nav");
+    tocEl.className = "report-toc";
+    tocEl.id = "reportToc";
+    tocEl.setAttribute("aria-label", "Report contents");
+    tocEl.innerHTML = '<span class="report-toc-title">Contents</span>' + toc.join("");
+    body.parentNode.insertBefore(tocEl, body);
+    tocEl.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const target = body.querySelector(link.getAttribute("href"));
+        if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
+    });
+  }
   function openReport(id) {
     const item = reportItems.find((entry) => entry.id === id);
     if (!item || !reportModal) return;
     reportReturnFocus = document.activeElement;
-    $("#reportModalKicker").textContent = item.type + " / Penumbra";
+    const words = item.body.trim().split(/\s+/).filter(Boolean).length;
+    const minutes = Math.max(2, Math.round(words / 220));
+    $("#reportModalKicker").textContent = "Analyst report / " + item.type;
     $("#reportModalTitle").textContent = item.title;
     $("#reportModalSummary").textContent = item.question;
     $("#reportModalMeta").innerHTML =
-      "<div><span>Type</span><b>" + esc(item.type) + "</b></div>" +
+      "<div><span>Report</span><b>" + esc(item.type) + "</b></div>" +
+      "<div><span>Identifier</span><b>" + esc(item.id) + "</b></div>" +
+      "<div><span>Read time</span><b>" + minutes + " min</b></div>" +
       "<div><span>Source</span><b>" + esc(item.path) + "</b></div>";
     $("#reportModalBody").innerHTML = item.body
       ? renderMarkdown(item.body.replace(/^#\s+.*(?:\r?\n)+/, ""))
       : "<p>This report body was not bundled in this build. Use the source link to read it in the repository.</p>";
+    decorateReport();
+    $("#reportModalEndSource").textContent = item.path;
     $("#reportModalSource").href = repoBase + "/blob/main/" + item.path;
     $("#reportModalCopy").dataset.copy = item.path;
     reportModal.classList.add("on");
     reportModal.setAttribute("aria-hidden", "false");
+    $("#reportFile").scrollTop = 0;
     syncOverlayLock();
     $(".file-close", $("#reportFile")).focus();
   }

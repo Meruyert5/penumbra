@@ -3702,13 +3702,20 @@
   }
   $("#caseGrid").addEventListener("click", (event) => {
     const card = event.target.closest(".case-card");
-    if (card) openCase(Number(card.dataset.case));
+    if (!card) return;
+    const item = cases[Number(card.dataset.case)];
+    const report = item && reportItems.find((entry) => entry.id === "case-" + item.slug);
+    if (report) openReport(report.id);
+    else openCase(Number(card.dataset.case));
   });
   $("#caseGrid").addEventListener("keydown", (event) => {
     const card = event.target.closest(".case-card");
     if (!card || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
-    openCase(Number(card.dataset.case));
+    const item = cases[Number(card.dataset.case)];
+    const report = item && reportItems.find((entry) => entry.id === "case-" + item.slug);
+    if (report) openReport(report.id);
+    else openCase(Number(card.dataset.case));
   });
   $("#caseModal").addEventListener("click", (event) => {
     if (event.target === $("#caseModal") || event.target.closest("[data-close-case]")) closeCase();
@@ -3781,7 +3788,7 @@
       const heading = line.match(/^(#{1,6})\s+(.*)$/);
       if (heading) {
         flush();
-        const level = Math.min(4, Math.max(2, heading[1].length + 1));
+        const level = Math.min(4, Math.max(2, heading[1].length));
         out.push("<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">");
         i += 1;
         continue;
@@ -3857,23 +3864,72 @@
     syncOverlayLock();
     if (reportReturnFocus && reportReturnFocus.focus) reportReturnFocus.focus({ preventScroll: true });
   }
+  function decorateReport() {
+    const body = $("#reportModalBody");
+    const oldToc = $("#reportToc");
+    if (oldToc) oldToc.remove();
+    const headings = Array.from(body.querySelectorAll("h2, h3"));
+    let h2 = 0;
+    let h3 = 0;
+    const toc = [];
+    headings.forEach((heading) => {
+      let section = "";
+      if (heading.tagName === "H2") {
+        h2 += 1;
+        h3 = 0;
+        section = String(h2).padStart(2, "0");
+      } else {
+        h3 += 1;
+        section = String(h2).padStart(2, "0") + "." + String(h3).padStart(2, "0");
+      }
+      const label = heading.textContent.trim();
+      const id = "report-section-" + section.replace(/\./g, "-");
+      heading.id = id;
+      heading.insertAdjacentHTML("afterbegin", '<span class="report-number">' + section + "</span>");
+      toc.push(
+        '<a class="' + (heading.tagName === "H3" ? "is-sub" : "") + '" href="#' + id + '">' +
+        "<span>" + section + "</span>" + esc(label) + "</a>"
+      );
+    });
+    if (!toc.length) return;
+    const tocEl = document.createElement("nav");
+    tocEl.className = "report-toc";
+    tocEl.id = "reportToc";
+    tocEl.setAttribute("aria-label", "Report contents");
+    tocEl.innerHTML = '<span class="report-toc-title">Contents</span>' + toc.join("");
+    body.parentNode.insertBefore(tocEl, body);
+    tocEl.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const target = body.querySelector(link.getAttribute("href"));
+        if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
+    });
+  }
   function openReport(id) {
     const item = reportItems.find((entry) => entry.id === id);
     if (!item || !reportModal) return;
     reportReturnFocus = document.activeElement;
-    $("#reportModalKicker").textContent = item.type + " / Penumbra";
+    const words = item.body.trim().split(/\s+/).filter(Boolean).length;
+    const minutes = Math.max(2, Math.round(words / 220));
+    $("#reportModalKicker").textContent = "Analyst report / " + item.type;
     $("#reportModalTitle").textContent = item.title;
     $("#reportModalSummary").textContent = item.question;
     $("#reportModalMeta").innerHTML =
-      "<div><span>Type</span><b>" + esc(item.type) + "</b></div>" +
+      "<div><span>Report</span><b>" + esc(item.type) + "</b></div>" +
+      "<div><span>Identifier</span><b>" + esc(item.id) + "</b></div>" +
+      "<div><span>Read time</span><b>" + minutes + " min</b></div>" +
       "<div><span>Source</span><b>" + esc(item.path) + "</b></div>";
     $("#reportModalBody").innerHTML = item.body
       ? renderMarkdown(item.body.replace(/^#\s+.*(?:\r?\n)+/, ""))
       : "<p>This report body was not bundled in this build. Use the source link to read it in the repository.</p>";
+    decorateReport();
+    $("#reportModalEndSource").textContent = item.path;
     $("#reportModalSource").href = repoBase + "/blob/main/" + item.path;
     $("#reportModalCopy").dataset.copy = item.path;
     reportModal.classList.add("on");
     reportModal.setAttribute("aria-hidden", "false");
+    $("#reportFile").scrollTop = 0;
     syncOverlayLock();
     $(".file-close", $("#reportFile")).focus();
   }
